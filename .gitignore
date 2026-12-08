@@ -15,3 +15,6 @@ TestResults/
 
 # Runtime files of the legacy PowerShell version
 Installationsprotokoll.txt
+
+# Worktrees of Claude Code helper agents
+.claude/worktrees/
