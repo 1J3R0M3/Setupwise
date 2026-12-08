@@ -78,6 +78,8 @@
   "Log_Title": "Log",
   "Log_Clear": "Clear",
   "Log_OpenFolder": "Open folder",
+  "LogBar_Tooltip": "Open the log again",
+  "LogBar_Dismiss": "Hide the log",
 
   "Result_Done_Title": "All done",
   "Result_Done": "{0} apps installed or updated.",

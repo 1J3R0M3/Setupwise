@@ -75,6 +75,8 @@
   "Log_Title": "Protokoll",
   "Log_Clear": "Leeren",
   "Log_OpenFolder": "Ordner öffnen",
+  "LogBar_Tooltip": "Protokoll wieder öffnen",
+  "LogBar_Dismiss": "Protokoll ausblenden",
 
   "Result_Done_Title": "Fertig",
   "Result_Done": "Erledigt: {0} installiert oder aktualisiert.",
