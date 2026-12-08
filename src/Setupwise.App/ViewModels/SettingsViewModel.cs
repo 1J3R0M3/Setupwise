@@ -223,6 +223,9 @@ public sealed partial class SettingsViewModel : PageViewModel
     /// <summary>Starts the welcome tour again (set by the main view model).</summary>
     [ObservableProperty] public partial IRelayCommand? StartTourCommand { get; set; }
 
+    /// <summary>Shows the animated intro again (set by the main view model).</summary>
+    [ObservableProperty] public partial IRelayCommand? StartIntroCommand { get; set; }
+
     // ---------- Skipped updates ----------
 
     public string SkippedUpdatesText => _settings.SkippedUpdates.Count == 0

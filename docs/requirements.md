@@ -31,7 +31,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
 | R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | built, in review |
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | built, in review |
-| R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | in progress |
+| R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | built, in review |
 
 ---
 
@@ -378,3 +378,14 @@ console stays open inside the log, so it is back as well when the log opens agai
 then *Take the tour* or *Get started*. The feature list follows the build (tweaks only in the installer/zip build,
 updates by the Store in the Store build). Animations are skipped when Windows has animations turned off. Can be
 watched again from *Settings*.
+
+**Built:** a full-window welcome screen (`IntroView`, `IntroViewModel`) that opens on the very first start, exactly
+when the tour used to start by itself (`TourSeen` is false), so users updating from 1.0.0 do not see it. The logo pops
+in, title and tagline slide up, the feature cards follow one after another, then the buttons; behind them soft accent
+glows drift slowly. Storyboards only, built in the code-behind and restarted each time the intro opens; with Windows
+animations off (`SystemParameters.ClientAreaAnimation`) the final state shows right away. Cards: *Pick your apps*,
+*Install in one go*, *Stay up to date* (Store build: the Store updates Setupwise itself) and *Windows tweaks* only in
+the installer/zip build (`IntroFeatures.For(AppFeatures)` in Core, with tests). *Take the short tour* starts the tour,
+*Get started* and Esc close the intro and mark the tour as seen. *Settings → Advanced → Intro and tour* has
+*Watch intro* next to *Take the tour*. The UI test saves the intro in its final state (`*-zi-intro.png`); how the
+animation feels needs a look on Windows.

@@ -16,8 +16,8 @@
                  WindowCornerPreference="Round">
 
   <ui:FluentWindow.InputBindings>
-    <!-- Esc leaves the welcome tour -->
-    <KeyBinding Key="Escape" Command="{Binding Tour.CloseCommand}" />
+    <!-- Esc leaves the intro or the welcome tour -->
+    <KeyBinding Key="Escape" Command="{Binding EscapeCommand}" />
   </ui:FluentWindow.InputBindings>
 
   <ui:FluentWindow.Resources>
@@ -42,7 +42,8 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <ui:TitleBar Grid.Row="0" Title="Setupwise">
+    <!-- Above the intro, so the window stays movable and can be closed -->
+    <ui:TitleBar Grid.Row="0" Title="Setupwise" Panel.ZIndex="1">
       <ui:TitleBar.Icon>
         <ui:ImageIcon Source="pack://application:,,,/Setupwise;component/Assets/setupwise-256.png" />
       </ui:TitleBar.Icon>
@@ -284,5 +285,9 @@
         </StackPanel>
       </Border>
     </Grid>
+
+    <!-- Animated intro on the first start (R-23): covers the whole window below the title bar buttons -->
+    <views:IntroView Grid.Row="0" Grid.RowSpan="2" DataContext="{Binding Intro}"
+                     Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}" />
   </Grid>
 </ui:FluentWindow>

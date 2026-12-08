@@ -170,6 +170,27 @@ public class ScreenshotTests
         vm.Tour.CloseCommand.Execute(null);
         Assert.True(settings.TourSeen);
 
+        // Animated intro (R-23): the storyboards must start without errors; closing removes them again …
+        vm.Intro.Animate = true;
+        vm.Intro.Open();
+        Pump();
+        vm.Intro.GetStartedCommand.Execute(null);
+        Pump();
+        // … and the screenshot shows the final state (it cannot show the animation).
+        vm.Intro.Animate = false;
+        vm.Intro.Open();
+        Pump();
+        Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zi-intro", full: false);
+        vm.EscapeCommand.Execute(null); // Esc = "Get started"
+        Assert.False(vm.Intro.IsOpen);
+        Assert.False(vm.Tour.IsOpen);
+        vm.Intro.Open();
+        vm.Intro.StartTourCommand.Execute(null);
+        Assert.False(vm.Intro.IsOpen);
+        Assert.True(vm.Tour.IsOpen);
+        vm.EscapeCommand.Execute(null); // Esc now leaves the tour
+        Assert.False(vm.Tour.IsOpen);
+
         // Installed apps (R-21): filter, then uninstall one (the confirmation is answered with yes).
         vm.Confirm = (_, _, _) => Task.FromResult(true);
         vm.SelectedNav = vm.NavItems.First(n => n.Page == vm.Installed);

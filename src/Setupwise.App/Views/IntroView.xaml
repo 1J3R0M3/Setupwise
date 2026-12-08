@@ -1,0 +1,98 @@
+<UserControl x:Class="Setupwise.App.Views.IntroView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Setupwise.App.ViewModels"
+             xmlns:loc="clr-namespace:Setupwise.App.Localization"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:IntroViewModel}"
+             d:DesignWidth="1180" d:DesignHeight="780">
+  <!-- Animated welcome screen (R-23). The animations are built in the code-behind; without them
+       (Windows animations off) every element simply shows its final state. -->
+  <Grid ClipToBounds="True" Background="{DynamicResource ApplicationBackgroundBrush}"
+        KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle">
+
+    <!-- Soft accent glows that drift slowly behind the content -->
+    <Grid IsHitTestVisible="False">
+      <Grid.Resources>
+        <Style TargetType="Ellipse">
+          <Setter Property="Fill" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+          <Setter Property="CacheMode">
+            <Setter.Value>
+              <BitmapCache />
+            </Setter.Value>
+          </Setter>
+          <Setter Property="OpacityMask">
+            <Setter.Value>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF000000" Offset="0" />
+                <GradientStop Color="#55000000" Offset="0.55" />
+                <GradientStop Color="#00000000" Offset="1" />
+              </RadialGradientBrush>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Grid.Resources>
+      <Ellipse x:Name="Glow1" Width="640" Height="640" Margin="-220,-260,0,0" Opacity="0.26"
+               HorizontalAlignment="Left" VerticalAlignment="Top" />
+      <Ellipse x:Name="Glow2" Width="720" Height="720" Margin="0,0,-260,-300" Opacity="0.22"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+      <Ellipse x:Name="Glow3" Width="420" Height="420" Margin="0,-120,120,0" Opacity="0.15"
+               HorizontalAlignment="Right" VerticalAlignment="Top" />
+    </Grid>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel x:Name="Stage" MaxWidth="1000" Margin="40,56,40,32" VerticalAlignment="Center">
+        <Image x:Name="Logo" Width="112" Height="112" RenderTransformOrigin="0.5,0.5"
+               Source="pack://application:,,,/Setupwise;component/Assets/setupwise-256.png"
+               RenderOptions.BitmapScalingMode="HighQuality" />
+        <TextBlock x:Name="Headline" Margin="0,20,0,0" Text="{loc:Tr Intro_Title}" FontSize="34" FontWeight="SemiBold"
+                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        <TextBlock x:Name="Tagline" Margin="0,8,0,0" MaxWidth="640" Text="{loc:Tr Intro_Tagline}" FontSize="16"
+                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" LineHeight="22"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <ItemsControl x:Name="FeatureList" Margin="-8,36,-8,0" ItemsSource="{Binding Features}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:IntroFeatureCard}">
+              <Border Style="{StaticResource Card}" Margin="8,0" Padding="20,20,20,22">
+                <StackPanel>
+                  <Border Width="44" Height="44" CornerRadius="10" HorizontalAlignment="Left"
+                          Background="{DynamicResource AccentFillColorDefaultBrush}">
+                    <ui:SymbolIcon Symbol="{Binding Symbol}" FontSize="24" Filled="True"
+                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                  </Border>
+                  <TextBlock Margin="0,16,0,0" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                  <TextBlock Margin="0,6,0,0" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel x:Name="Actions" Margin="0,36,0,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <ui:Button x:Name="StartTourButton" Appearance="Primary" MinWidth="190" Padding="16,8"
+                       Content="{loc:Tr Intro_StartTour}" Icon="{ui:SymbolIcon CompassNorthwest24}"
+                       Command="{Binding StartTourCommand}" />
+            <ui:Button Margin="12,0,0,0" MinWidth="150" Padding="16,8"
+                       Content="{loc:Tr Intro_GetStarted}" Icon="{ui:SymbolIcon ArrowRight24}"
+                       Command="{Binding GetStartedCommand}" />
+          </StackPanel>
+          <TextBlock Margin="0,14,0,0" Text="{loc:Tr Intro_Hint}" Style="{StaticResource Caption}"
+                     HorizontalAlignment="Center" TextAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

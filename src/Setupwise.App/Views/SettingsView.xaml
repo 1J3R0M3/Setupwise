@@ -216,11 +216,14 @@
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon CompassNorthwest24}">
         <ui:CardControl.Header>
           <StackPanel>
-            <TextBlock Text="{loc:Tr Settings_Tour}" />
-            <TextBlock Text="{loc:Tr Settings_TourDesc}" Style="{StaticResource Caption}" />
+            <TextBlock Text="{loc:Tr Settings_Intro}" />
+            <TextBlock Text="{loc:Tr Settings_IntroDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:Button Content="{loc:Tr Home_StartTour}" Icon="{ui:SymbolIcon Play24}" Command="{Binding StartTourCommand}" />
+        <StackPanel Orientation="Horizontal">
+          <ui:Button Content="{loc:Tr Settings_WatchIntro}" Icon="{ui:SymbolIcon Sparkle24}" Command="{Binding StartIntroCommand}" />
+          <ui:Button Margin="8,0,0,0" Content="{loc:Tr Home_StartTour}" Icon="{ui:SymbolIcon Play24}" Command="{Binding StartTourCommand}" />
+        </StackPanel>
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon DocumentBulletList24}">
         <ui:CardControl.Header>

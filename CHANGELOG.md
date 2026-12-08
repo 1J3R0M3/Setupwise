@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Manage installed apps** (R-21): right-click an installed app to *Reinstall* (`install --force`), *Uninstall and
   reinstall*, *Repair* (`winget repair`) or *Uninstall* (asks first). The *Installed* page gets a filter box and
   *Uninstall selected*. Every card can *Show details* (`winget show` in the console) and *Copy package id*.
+- **Animated intro** on the very first start (R-23): the main features at a glance (tweaks only in the installer/zip build),
+  then *Take the short tour* or *Get started*. Watch it again under *Settings → Advanced*. No animation when
+  Windows animations are turned off.
 
 ### Changed
 - **The log folds away when you switch pages** (R-22): it shrinks into a slim bar at the bottom that shows the newest
