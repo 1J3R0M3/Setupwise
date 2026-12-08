@@ -57,6 +57,9 @@ public sealed partial class PackageItem : ObservableObject
     [ObservableProperty]
     public partial string? StatusText { get; set; }
 
+    /// <summary>What was last run for this app (install, update, uninstall, repair) – "Try again" repeats it.</summary>
+    public OperationKind? LastKind { get; set; }
+
     /// <summary>Progress of the running operation (0..1), null while indeterminate.</summary>
     [ObservableProperty]
     public partial double? Progress { get; set; }

@@ -86,6 +86,55 @@ public class WingetArgumentsTests
         Assert.Equal(expected, WingetExitCodes.Classify(code));
 
     [Fact]
+    public void Uninstall_only_passes_what_winget_uninstall_knows()
+    {
+        var options = new InstallOptions
+        {
+            Scope = InstallScope.Machine,
+            Architecture = InstallArchitecture.X64,
+            Locale = "de-DE",
+            SkipDependencies = true,
+            IgnoreSecurityHash = true,
+        };
+
+        var args = WingetArguments.Operation("Git.Git", OperationKind.Uninstall, options);
+
+        Assert.Equal(["uninstall", "--id", "Git.Git", "--exact", "--source", "winget", "--silent"], args.Take(7));
+        Assert.Contains("--accept-source-agreements", args);
+        Assert.Contains("--disable-interactivity", args);
+        foreach (var unknown in new[] { "--accept-package-agreements", "--scope", "--architecture", "--locale", "--skip-dependencies", "--ignore-security-hash", "--force" })
+            Assert.DoesNotContain(unknown, args);
+
+        var forced = WingetArguments.Operation("Git.Git", OperationKind.Uninstall, new InstallOptions { Force = true, Mode = InstallMode.Interactive });
+        Assert.Contains("--force", forced);
+        Assert.Contains("--interactive", forced);
+        Assert.DoesNotContain("--disable-interactivity", forced);
+    }
+
+    [Fact]
+    public void Repair_leaves_scope_and_dependencies_to_winget()
+    {
+        var options = new InstallOptions { Scope = InstallScope.User, SkipDependencies = true, IgnoreSecurityHash = true, Locale = "de-DE" };
+
+        var args = WingetArguments.Operation("Vendor.App", OperationKind.Repair, options);
+
+        Assert.Equal(["repair", "--id", "Vendor.App", "--exact", "--source", "winget", "--silent"], args.Take(7));
+        Assert.Contains("--accept-package-agreements", args);
+        Assert.Contains("--ignore-security-hash", args);
+        Assert.DoesNotContain("--scope", args);
+        Assert.DoesNotContain("--locale", args);
+        Assert.DoesNotContain("--skip-dependencies", args);
+    }
+
+    [Theory]
+    [InlineData(unchecked((int)0x8A15007C))]
+    [InlineData(unchecked((int)0x8A150079))]
+    [InlineData(unchecked((int)0x8A15007A))]
+    [InlineData(unchecked((int)0x8A15002F))]
+    public void Missing_repair_or_uninstall_support_is_recognised(int code) =>
+        Assert.Equal(OperationOutcome.NotSupported, WingetExitCodes.Classify(code));
+
+    [Fact]
     public void Excluding_from_updates_uses_a_blocking_pin()
     {
         Assert.Equal(["pin", "add", "--id", "Git.Git", "--exact", "--source", "winget", "--blocking", "--force"],

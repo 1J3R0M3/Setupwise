@@ -29,7 +29,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-18 | [Catalog based on WinUtil](#r-18-catalog-based-on-winutil) | M | done (1.0.0) |
 | R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks |
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
-| R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | in progress |
+| R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | built, in review |
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | in progress |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | in progress |
 
@@ -348,6 +348,15 @@ run through the same queue, log and status pills. Context menu of an installed a
 *Reinstall* (`install --force`), *Uninstall and reinstall*, *Repair*, *Show details* (`winget show` in the console),
 *Copy package id*. The *Installed* page gets a filter box and *Uninstall selected*. Both builds (Store and
 installer/zip) – winget itself asks for admin rights where the uninstaller needs them.
+
+**Built:** as proposed. `OperationKind` has *Uninstall* and *Repair*; `WingetArguments` only passes what each command
+knows (checked against the official `uninstall.md` / `repair.md`): uninstall gets silent/interactive and `--force`, no
+`--scope` (a filter there – the install setting could miss the installed copy) and no `--accept-package-agreements`;
+repair leaves scope, architecture and language to winget. "No uninstall/repair support" exit codes show as *Not
+supported by this app*. The queue runs a list of (app, operation) steps, so *Uninstall and reinstall* is two steps
+and skips the install if the uninstall failed; afterwards Setupwise asks winget for the installed apps again. *Try
+again* after a failed uninstall or repair repeats that operation (with the uninstaller's wizard or `--force`). *Install
+now* is hidden for apps that are installed and up to date.
 
 ## R-22 Log panel folds away when changing pages
 

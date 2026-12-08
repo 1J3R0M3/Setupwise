@@ -135,7 +135,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         Search = new SearchViewModel(packages, store, icons);
         Updates = new UpdatesViewModel(store, RefreshInstalledAsync);
         Skipped = new IgnoredPackagesViewModel(store, ResetSkippedUpdatesAsync);
-        Installed = new InstalledViewModel(store, RefreshInstalledAsync);
+        Installed = new InstalledViewModel(store, RefreshInstalledAsync, UninstallAsync);
         Settings = new SettingsViewModel(settings, icons, (packages as WingetCli)?.ExecutablePath, ShowInfo, ResetSkippedUpdatesAsync);
 
         _selectionNav = new NavItem(Selection);
@@ -345,21 +345,86 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
     }
 
     [RelayCommand(CanExecute = nameof(CanInstall))]
-    private Task InstallAsync() => RunQueueAsync(_store.Selected.ToList(), OptionsFor);
+    private Task InstallAsync() => RunQueueAsync(_store.Selected.Select(i => new QueueEntry(i, i.Kind)).ToList(), OptionsFor);
 
     public async Task RunNowAsync(PackageItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (!CanRun) return;
-        await RunQueueAsync([item], OptionsFor);
+        await RunQueueAsync([new(item, item.Kind)], OptionsFor);
     }
 
     public async Task RetryAsync(PackageItem item, RetryVariant variant)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (!CanRun) return;
-        AppLog.Write($"Retrying {item.Name} ({item.Id}): {variant}");
-        await RunQueueAsync([item], i => RetryVariants.Apply(OptionsFor(i), variant));
+        // A failed uninstall or repair is retried as such; otherwise install or update, whatever fits now.
+        var kind = item.LastKind is OperationKind.Uninstall or OperationKind.Repair && item.Status == PackageStatus.Failed
+            ? item.LastKind.Value
+            : item.Kind;
+        AppLog.Write($"Retrying {item.Name} ({item.Id}): {kind}, {variant}");
+        await RunQueueAsync([new(item, kind)], i => RetryVariants.Apply(OptionsFor(i), variant));
+    }
+
+    public async Task UninstallAsync(IReadOnlyList<PackageItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var installed = items.Where(i => i.IsInstalled).Distinct().ToList();
+        if (installed.Count == 0 || !CanRun) return;
+
+        var message = installed.Count == 1
+            ? Loc.F("Uninstall_ConfirmOne", installed[0].Name)
+            : Loc.F("Uninstall_ConfirmMany", installed.Count, string.Join(Environment.NewLine, installed.Take(12).Select(i => "• " + i.Name))
+                + (installed.Count > 12 ? Environment.NewLine + "…" : string.Empty));
+        if (!await Confirm(Loc.T("Uninstall_ConfirmTitle"), message, Loc.T("Menu_Uninstall"))) return;
+
+        await RunQueueAsync(installed.Select(i => new QueueEntry(i, OperationKind.Uninstall)).ToList(), OptionsFor);
+    }
+
+    public async Task ReinstallAsync(PackageItem item, bool clean)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (!CanRun) return;
+        if (clean)
+        {
+            if (!await Confirm(Loc.T("Reinstall_ConfirmTitle"), Loc.F("Reinstall_ConfirmClean", item.Name), Loc.T("Reinstall_ConfirmButton"))) return;
+            await RunQueueAsync([new(item, OperationKind.Uninstall), new(item, OperationKind.Install)], OptionsFor);
+        }
+        else
+        {
+            // --force runs the installer even though winget sees the app as installed.
+            await RunQueueAsync([new(item, OperationKind.Install)], i => OptionsFor(i) with { Force = true });
+        }
+    }
+
+    public async Task RepairAsync(PackageItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (!CanRun) return;
+        await RunQueueAsync([new(item, OperationKind.Repair)], OptionsFor);
+    }
+
+    public Task ShowDetailsAsync(PackageItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (!CanRun) return Task.CompletedTask;
+        IsConsoleOpen = true;
+        return RunConsoleArgumentsAsync(["show", "--id", item.Id, "--exact", "--source", WingetArguments.Source]);
+    }
+
+    /// <summary>Asks before something that cannot be undone. The UI test replaces it, so no dialog blocks it.</summary>
+    public Func<string, string, string, Task<bool>> Confirm { get; set; } = ConfirmWithDialogAsync;
+
+    private static async Task<bool> ConfirmWithDialogAsync(string title, string message, string action)
+    {
+        var box = new Wpf.Ui.Controls.MessageBox
+        {
+            Title = title,
+            Content = message,
+            PrimaryButtonText = action,
+            CloseButtonText = Loc.T("Dialog_Cancel"),
+        };
+        return await box.ShowDialogAsync() == Wpf.Ui.Controls.MessageBoxResult.Primary;
     }
 
     public bool CanUnlockHashOverride => AppPaths.Features.SelfElevation;
@@ -380,7 +445,10 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
 
     private void ApplyChoice(PackageItem item) => item.Choice = _settings.AppChoices.GetValueOrDefault(item.Id);
 
-    private async Task RunQueueAsync(List<PackageItem> queue, Func<PackageItem, InstallOptions> optionsFor)
+    /// <summary>One step of a run: an app and what to do with it.</summary>
+    private readonly record struct QueueEntry(PackageItem Item, OperationKind Kind);
+
+    private async Task RunQueueAsync(List<QueueEntry> queue, Func<PackageItem, InstallOptions> optionsFor)
     {
         if (_packages is null || queue.Count == 0) return;
         using var cancellation = new CancellationTokenSource();
@@ -390,7 +458,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         OverallProgress = 0;
         Info = SystemActions.IsAdministrator ? null : InfoMessage.Info(Loc.T("Bar_Install"), Loc.T("Result_AdminHint"));
 
-        foreach (var item in queue)
+        foreach (var (item, _) in queue)
         {
             item.Status = PackageStatus.Queued;
             item.StatusText = Loc.T("Status_Queued");
@@ -401,23 +469,34 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         var reboot = false;
         var hashMismatch = false;
         var inUse = false;
-        var done = new List<PackageItem>();
+        var done = new List<QueueEntry>();
+        var failedItems = new HashSet<PackageItem>();
         AppLog.Write($"Starting {queue.Count} operation(s)");
 
         for (var i = 0; i < queue.Count; i++)
         {
-            var item = queue[i];
-            if (cancellation.IsCancellationRequested)
+            var (item, kind) = queue[i];
+            // "Uninstall and reinstall": no install after a failed uninstall.
+            if (cancellation.IsCancellationRequested || failedItems.Contains(item))
             {
-                item.Status = PackageStatus.None;
-                item.StatusText = null;
+                if (!failedItems.Contains(item))
+                {
+                    item.Status = PackageStatus.None;
+                    item.StatusText = null;
+                }
                 continue;
             }
 
-            var kind = item.Kind;
             var index = i;
+            item.LastKind = kind;
             item.Status = PackageStatus.Running;
-            item.StatusText = Loc.T(kind == OperationKind.Upgrade ? "Status_Updating" : "Status_Installing");
+            item.StatusText = Loc.T(kind switch
+            {
+                OperationKind.Upgrade => "Status_Updating",
+                OperationKind.Uninstall => "Status_Uninstalling",
+                OperationKind.Repair => "Status_Repairing",
+                _ => "Status_Installing",
+            });
             StatusText = Loc.F("Bar_Progress", i + 1, queue.Count, item.Name);
             AppLog.Write($"▶ {item.Name} ({item.Id}): {kind}");
 
@@ -440,29 +519,34 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             {
                 succeeded++;
                 reboot |= result.Outcome == OperationOutcome.RebootRequired;
-                done.Add(item);
+                done.Add(queue[i]);
             }
-            else if (result.Outcome != OperationOutcome.Cancelled)
+            else
             {
-                failed++;
+                failedItems.Add(item);
+                if (result.Outcome != OperationOutcome.Cancelled) failed++;
             }
             OverallProgress = (double)(i + 1) / queue.Count;
         }
 
         // Only now, so the cards stay visible while the queue runs. What stays selected
         // afterwards are exactly the apps that failed or were skipped – ready to retry.
-        foreach (var item in done)
+        foreach (var (item, kind) in done)
         {
             item.IsSelected = false;
-            _store.MarkInstalled(item);
+            if (kind == OperationKind.Uninstall) _store.MarkUninstalled(item);
+            else if (kind != OperationKind.Repair) _store.MarkInstalled(item);
         }
 
         var skipped = queue.Count - succeeded - failed;
+        var doneKey = queue.All(e => e.Kind == OperationKind.Uninstall) ? "Result_DoneUninstall"
+            : queue.All(e => e.Kind is OperationKind.Install or OperationKind.Upgrade) ? "Result_Done"
+            : "Result_DoneOther";
         Info = cancellation.IsCancellationRequested
             ? InfoMessage.Warning(Loc.T("Result_Cancelled_Title"), Loc.F("Result_Cancelled", succeeded, skipped))
             : failed > 0
                 ? InfoMessage.Warning(Loc.T("Result_Errors_Title"), Loc.F("Result_Errors", succeeded, failed))
-                : InfoMessage.Success(Loc.T("Result_Done_Title"), Loc.F("Result_Done", succeeded) + (reboot ? " " + Loc.T("Result_Reboot") : string.Empty));
+                : InfoMessage.Success(Loc.T("Result_Done_Title"), Loc.F(doneKey, succeeded) + (reboot ? " " + Loc.T("Result_Reboot") : string.Empty));
         if (inUse) Info = InfoMessage.Warning(Loc.T("Result_InUseTitle"), Loc.T("Result_InUseText"));
         if (hashMismatch)
         {
@@ -476,6 +560,10 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         IsRunning = false;
         StatusText = Loc.T("Bar_Ready");
         OnSelectionChanged();
+
+        // Uninstalling or reinstalling changes versions and the list of installed apps: ask winget again.
+        if (done.Any(e => e.Kind is OperationKind.Uninstall or OperationKind.Repair) || done.Any(e => optionsFor(e.Item).Force))
+            await RefreshInstalledAsync();
     }
 
     [RelayCommand]
@@ -487,7 +575,14 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
 
     private static string DescribeOutcome(OperationResult result, OperationKind kind) => result.Outcome switch
     {
-        OperationOutcome.Succeeded => Loc.T(kind == OperationKind.Upgrade ? "Status_Updated" : "Status_Installed"),
+        OperationOutcome.Succeeded => Loc.T(kind switch
+        {
+            OperationKind.Upgrade => "Status_Updated",
+            OperationKind.Uninstall => "Status_Uninstalled",
+            OperationKind.Repair => "Status_Repaired",
+            _ => "Status_Installed",
+        }),
+        OperationOutcome.NotSupported => Loc.T("Status_NotSupported"),
         OperationOutcome.AlreadyInstalled => Loc.T("Status_AlreadyInstalled"),
         OperationOutcome.NoApplicableUpgrade => Loc.T("Status_UpToDate"),
         OperationOutcome.RebootRequired => Loc.T("Status_Reboot"),
@@ -739,11 +834,15 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
     [RelayCommand(CanExecute = nameof(CanRunConsole))]
     private async Task RunConsoleAsync()
     {
-        if (_packages is null) return;
         var args = ConsoleCommand.Parse(ConsoleInput);
         if (args.Count == 0) return;
-
         ConsoleInput = string.Empty;
+        await RunConsoleArgumentsAsync(args);
+    }
+
+    private async Task RunConsoleArgumentsAsync(IReadOnlyList<string> args)
+    {
+        if (_packages is null) return;
         using var cancellation = new CancellationTokenSource();
         _consoleCancellation = cancellation;
         IsConsoleRunning = true;

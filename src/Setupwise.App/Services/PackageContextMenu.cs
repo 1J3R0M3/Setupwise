@@ -10,8 +10,8 @@ namespace Setupwise.App.Services;
 
 /// <summary>
 /// Right-click menu of a package card: install or update the app right away, retry it with extra options
-/// after it failed, choose "Install for" / installation mode for this app (kept), exclude it from updates,
-/// skip a version, add it to one of the user's categories
+/// after it failed, reinstall, repair or uninstall an installed app, choose "Install for" / installation mode for
+/// this app (kept), ignore it or skip a version, show its details, add it to one of the user's categories
 /// (checked = already in there, click again to remove) or create a new category with it.
 /// Attached in XAML with <c>services:PackageContextMenu.IsEnabled="True"</c>.
 /// </summary>
@@ -65,9 +65,32 @@ public static class PackageContextMenu
 
         menu.Items.Add(addTo);
         menu.Items.Add(new Separator());
+
+        if (PackageActions.Current is { } details)
+        {
+            var show = new MenuItem { Header = Loc.T("Menu_Details"), Icon = new SymbolIcon(SymbolRegular.Info24), IsEnabled = details.CanRun };
+            show.Click += async (_, _) => await details.ShowDetailsAsync(item);
+            menu.Items.Add(show);
+        }
+        var copy = new MenuItem { Header = Loc.T("Menu_CopyId"), Icon = new SymbolIcon(SymbolRegular.Copy24) };
+        copy.Click += (_, _) => CopyToClipboard(item.Id);
+        menu.Items.Add(copy);
+
         var select = new MenuItem { Header = Loc.T(item.IsSelected ? "Menu_Unselect" : "Menu_Select") };
         select.Click += (_, _) => item.IsSelected = !item.IsSelected;
         menu.Items.Add(select);
+    }
+
+    private static void CopyToClipboard(string text)
+    {
+        try
+        {
+            Clipboard.SetText(text);
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            // Another program holds the clipboard; nothing to do about it.
+        }
     }
 
     private static void AddRunItems(ContextMenu menu, PackageItem item, IPackageActions actions)
@@ -75,14 +98,18 @@ public static class PackageContextMenu
         var canRun = actions.CanRun;
         var update = item.HasUpdate;
 
-        var now = new MenuItem
+        // "Install now" makes no sense for an app that is installed and up to date.
+        if (update || !item.IsInstalled)
         {
-            Header = Loc.T(update ? "Menu_UpdateNow" : "Menu_InstallNow"),
-            Icon = new SymbolIcon(update ? SymbolRegular.ArrowSync24 : SymbolRegular.ArrowDownload24),
-            IsEnabled = canRun,
-        };
-        now.Click += async (_, _) => await actions.RunNowAsync(item);
-        menu.Items.Add(now);
+            var now = new MenuItem
+            {
+                Header = Loc.T(update ? "Menu_UpdateNow" : "Menu_InstallNow"),
+                Icon = new SymbolIcon(update ? SymbolRegular.ArrowSync24 : SymbolRegular.ArrowDownload24),
+                IsEnabled = canRun,
+            };
+            now.Click += async (_, _) => await actions.RunNowAsync(item);
+            menu.Items.Add(now);
+        }
 
         // Updates often fail with a hash mismatch when the vendor replaced its installer before the catalog caught up.
         if (update)
@@ -103,11 +130,35 @@ public static class PackageContextMenu
         {
             var retry = new MenuItem { Header = Loc.T("Menu_Retry"), Icon = new SymbolIcon(SymbolRegular.ArrowRepeatAll24), IsEnabled = canRun };
             AddRetry(retry, item, actions, "Menu_Retry_Plain", RetryVariant.Plain);
-            AddRetry(retry, item, actions, "Menu_Retry_Interactive", RetryVariant.Interactive);
-            AddRetry(retry, item, actions, "Menu_Retry_Force", RetryVariant.Force);
-            AddRetry(retry, item, actions, "Menu_Retry_SkipDependencies", RetryVariant.SkipDependencies);
-            AddRetry(retry, item, actions, "Menu_Retry_IgnoreHash", RetryVariant.IgnoreSecurityHash);
+            AddRetry(retry, item, actions, item.LastKind == OperationKind.Uninstall ? "Menu_Retry_InteractiveUninstall" : "Menu_Retry_Interactive", RetryVariant.Interactive);
+            AddRetry(retry, item, actions, item.LastKind == OperationKind.Uninstall ? "Menu_Retry_ForceUninstall" : "Menu_Retry_Force", RetryVariant.Force);
+            // winget uninstall knows neither option, repair has no --skip-dependencies.
+            if (item.LastKind != OperationKind.Uninstall)
+            {
+                if (item.LastKind != OperationKind.Repair) AddRetry(retry, item, actions, "Menu_Retry_SkipDependencies", RetryVariant.SkipDependencies);
+                AddRetry(retry, item, actions, "Menu_Retry_IgnoreHash", RetryVariant.IgnoreSecurityHash);
+            }
             menu.Items.Add(retry);
+        }
+
+        // Managing an installed app (R-21).
+        if (item.IsInstalled)
+        {
+            var reinstall = new MenuItem { Header = Loc.T("Menu_Reinstall"), Icon = new SymbolIcon(SymbolRegular.ArrowCounterclockwise24), IsEnabled = canRun };
+            reinstall.Click += async (_, _) => await actions.ReinstallAsync(item, clean: false);
+            menu.Items.Add(reinstall);
+
+            var clean = new MenuItem { Header = Loc.T("Menu_ReinstallClean"), Icon = new SymbolIcon(SymbolRegular.ArrowRepeatAll24), IsEnabled = canRun };
+            clean.Click += async (_, _) => await actions.ReinstallAsync(item, clean: true);
+            menu.Items.Add(clean);
+
+            var repair = new MenuItem { Header = Loc.T("Menu_Repair"), Icon = new SymbolIcon(SymbolRegular.Wrench24), IsEnabled = canRun, ToolTip = Loc.T("Menu_Repair_Tooltip") };
+            repair.Click += async (_, _) => await actions.RepairAsync(item);
+            menu.Items.Add(repair);
+
+            var uninstall = new MenuItem { Header = Loc.T("Menu_UninstallDots"), Icon = new SymbolIcon(SymbolRegular.Delete24), IsEnabled = canRun };
+            uninstall.Click += async (_, _) => await actions.UninstallAsync([item]);
+            menu.Items.Add(uninstall);
         }
 
         // Kept for this app: every later install or update uses it.

@@ -15,8 +15,26 @@ public interface IPackageActions
     /// <summary>Installs or updates just this app right away, with the settings and the app's own choice.</summary>
     Task RunNowAsync(PackageItem item);
 
-    /// <summary>Runs this app right away with one extra option (after a failure, or an update without hash check).</summary>
+    /// <summary>
+    /// Runs what was last done for this app again with one extra option (after a failure, or an update without hash
+    /// check).
+    /// </summary>
     Task RetryAsync(PackageItem item, RetryVariant variant);
+
+    /// <summary>Asks once, then uninstalls the apps one after another.</summary>
+    Task UninstallAsync(IReadOnlyList<PackageItem> items);
+
+    /// <summary>
+    /// Runs the installer of an installed app again (<c>install --force</c>), or with <paramref name="clean"/>
+    /// uninstalls it first and then installs it again.
+    /// </summary>
+    Task ReinstallAsync(PackageItem item, bool clean);
+
+    /// <summary>Lets the app's installer repair it (<c>winget repair</c>).</summary>
+    Task RepairAsync(PackageItem item);
+
+    /// <summary>Shows what winget knows about the app (<c>winget show</c>) in the console.</summary>
+    Task ShowDetailsAsync(PackageItem item);
 
     /// <summary>False in the Store build: it cannot elevate, so "unlock in winget" is not offered there.</summary>
     bool CanUnlockHashOverride { get; }

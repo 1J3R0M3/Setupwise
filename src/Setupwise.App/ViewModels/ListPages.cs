@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Setupwise.App.Infrastructure;
@@ -110,22 +111,88 @@ public sealed partial class IgnoredPackagesViewModel : PackageListPageViewModel
     private Task ShowAllAgainAsync() => _showAllAgain();
 }
 
+/// <summary>
+/// Installed apps (R-06), managed like in UniGetUI (R-21): filter, uninstall the selected apps; reinstall, repair and
+/// uninstall single apps from the context menu.
+/// </summary>
 public sealed partial class InstalledViewModel : PackageListPageViewModel
 {
     private readonly PackageStore _store;
     private readonly Func<Task> _refresh;
+    private readonly Func<IReadOnlyList<PackageItem>, Task> _uninstall;
 
-    public InstalledViewModel(PackageStore store, Func<Task> refresh) : base(store, store.Installed)
+    /// <param name="uninstall">Asks and uninstalls the given apps.</param>
+    public InstalledViewModel(PackageStore store, Func<Task> refresh, Func<IReadOnlyList<PackageItem>, Task> uninstall) : base(store, [])
     {
         _store = store;
         _refresh = refresh;
+        _uninstall = uninstall;
+        store.Installed.CollectionChanged += OnInstalledChanged;
+        store.SelectionChanged += (_, _) => UninstallSelectedCommand.NotifyCanExecuteChanged();
+        Rebuild();
     }
 
     public override string Title => Loc.T("Nav_Installed");
     public override SymbolRegular Symbol => SymbolRegular.AppsList24;
     public override string? Subtitle => Loc.T("Installed_Subtitle");
 
-    public override string EmptyText => _store.InstalledStateKnown ? Loc.T("Installed_None") : Loc.T("Updates_NotChecked");
+    public override string EmptyText => !_store.InstalledStateKnown ? Loc.T("Updates_NotChecked")
+        : _store.Installed.Count > 0 ? Loc.F("Installed_NoMatch", Filter.Trim())
+        : Loc.T("Installed_None");
+
+    /// <summary>Shows only apps whose name or id contains this text.</summary>
+    [ObservableProperty]
+    public partial string Filter { get; set; } = string.Empty;
+
+    partial void OnFilterChanged(string value)
+    {
+        Rebuild();
+        RaiseEmptyTextChanged();
+    }
+
+    private bool Matches(PackageItem item)
+    {
+        var filter = Filter.Trim();
+        return filter.Length == 0
+            || item.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
+            || item.Id.Contains(filter, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void Rebuild()
+    {
+        Items.Clear();
+        foreach (var item in _store.Installed.Where(Matches)) Items.Add(item);
+    }
+
+    // The store resets and changes the list one item at a time; keep the filtered view in step without rebuilding it
+    // for every single change (that would re-create every card each time).
+    private void OnInstalledChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        switch (e.Action)
+        {
+            case NotifyCollectionChangedAction.Add when e.NewItems is { Count: 1 } && e.NewItems[0] is PackageItem added:
+                if (!Matches(added)) break;
+                var index = _store.Installed.Take(e.NewStartingIndex).Count(Matches);
+                Items.Insert(Math.Min(index, Items.Count), added);
+                break;
+            case NotifyCollectionChangedAction.Remove when e.OldItems is { Count: 1 } && e.OldItems[0] is PackageItem removed:
+                Items.Remove(removed);
+                break;
+            case NotifyCollectionChangedAction.Reset:
+                Items.Clear();
+                break;
+            default:
+                Rebuild();
+                break;
+        }
+    }
+
+    private List<PackageItem> SelectedInstalled => _store.Selected.Where(i => i.IsInstalled).ToList();
+
+    private bool CanUninstallSelected => _store.Selected.Any(i => i.IsInstalled);
+
+    [RelayCommand(CanExecute = nameof(CanUninstallSelected), AllowConcurrentExecutions = false)]
+    private Task UninstallSelectedAsync() => _uninstall(SelectedInstalled);
 
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task RefreshAsync()
