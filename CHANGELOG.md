@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+Manage your installed apps (uninstall, reinstall, repair), an animated intro on the first start and a log that no
+longer covers every page.
+
 ### Added
 - **Manage installed apps** (R-21): right-click an installed app to *Reinstall* (`install --force`), *Uninstall and
   reinstall*, *Repair* (`winget repair`) or *Uninstall* (asks first). The *Installed* page gets a filter box and
@@ -13,11 +18,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   then *Take the short tour* or *Get started*. Watch it again under *Settings → Advanced*. No animation when
   Windows animations are turned off.
 - Catalog: **Moonfin**, a modern Jellyfin client, next to Jellyfin Media Player.
-- Catalog: OpenCode uses its new winget id `Anomaly.OpenCode` (`SST.opencode` was removed from winget).
 
 ### Changed
 - **The log folds away when you switch pages** (R-22): it shrinks into a slim bar at the bottom that shows the newest
   log line (and a spinner while something runs); one click opens it again, × hides it.
+
+### Fixed
+- Catalog: OpenCode uses its new winget id `Anomaly.OpenCode` (`SST.opencode` was removed from winget).
 
 ## [1.0.0] - 2026-10-31
 
