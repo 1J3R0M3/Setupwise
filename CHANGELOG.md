@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Catalog: **Moonfin**, a modern Jellyfin client, next to Jellyfin Media Player.
+
 ## [1.0.0] - 2026-10-31
 
 Setupwise 1.0: the app catalog of WinUtil, Windows tweaks, ignored packages like UniGetUI and a new start page with a

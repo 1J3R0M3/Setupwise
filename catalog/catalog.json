@@ -442,6 +442,8 @@
       "description": { "en": "Stream games from this PC to other devices.", "de": "Spiele von diesem PC auf andere Geräte streamen." } },
     { "id": "LocalSend.LocalSend", "name": "LocalSend", "category": "selfhosted", "homepage": "https://localsend.org/",
       "description": { "en": "Send files to nearby devices, like AirDrop.", "de": "Dateien an Geräte in der Nähe senden, wie AirDrop." } },
+    { "id": "Moonfin.Moonfin", "name": "Moonfin", "category": "selfhosted", "homepage": "https://github.com/Moonfin-Client/Moonfin-Core",
+      "description": { "en": "Modern player for your Jellyfin server.", "de": "Moderner Player für den eigenen Jellyfin-Server." } },
     { "id": "MoonlightGameStreamingProject.Moonlight", "name": "Moonlight", "category": "selfhosted", "homepage": "https://moonlight-stream.org/",
       "description": { "en": "Play games streamed from another PC.", "de": "Spiele spielen, die ein anderer PC streamt." } },
     { "id": "Netbird.Netbird", "name": "NetBird", "category": "selfhosted", "homepage": "https://netbird.io/",
