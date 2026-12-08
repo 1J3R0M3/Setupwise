@@ -192,7 +192,7 @@
       "description": { "en": "Safe, fast systems programming language.", "de": "Sichere, schnelle Programmiersprache für Systemsoftware." } },
     { "id": "Schniz.fnm", "name": "Fast Node Manager", "category": "development", "homepage": "https://github.com/Schniz/fnm",
       "description": { "en": "Switch between Node.js versions.", "de": "Zwischen Node.js-Versionen wechseln." } },
-    { "id": "SST.opencode", "name": "OpenCode", "category": "development", "homepage": "https://opencode.ai/",
+    { "id": "Anomaly.OpenCode", "name": "OpenCode", "category": "development", "homepage": "https://opencode.ai/",
       "description": { "en": "Open-source AI coding agent for the terminal.", "de": "Quelloffener KI-Programmierassistent für das Terminal." } },
     { "id": "Starship.Starship", "name": "Starship", "category": "development", "homepage": "https://starship.rs/",
       "description": { "en": "Fast, customizable shell prompt.", "de": "Schnelle, anpassbare Eingabezeile für die Shell." } },
