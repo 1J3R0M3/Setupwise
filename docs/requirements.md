@@ -29,9 +29,9 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-18 | [Catalog based on WinUtil](#r-18-catalog-based-on-winutil) | M | done (1.0.0) |
 | R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks |
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
-| R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | built, in review |
-| R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | built, in review |
-| R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | built, in review |
+| R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | done (unreleased) |
+| R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | done (unreleased) |
+| R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (unreleased) |
 
 ---
 
