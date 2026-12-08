@@ -30,7 +30,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks |
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
 | R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | in progress |
-| R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | in progress |
+| R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | built, in review |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | in progress |
 
 ---
@@ -356,6 +356,10 @@ picked it should disappear or fold into a small tab.
 
 **Proposal:** switching pages folds an open log (and console) into a slim bar at the bottom of the page that shows the
 newest log line and opens the log again with one click; it can be closed for good with its × button.
+
+**Built:** as proposed (`IsLogMinimized` / `LastLogLine` in `MainViewModel`, bar in `MainWindow.xaml`). The bar also
+shows a spinner while a run is going on; the *Log* button in the action bar still opens and closes the full log. The
+console stays open inside the log, so it is back as well when the log opens again.
 
 ## R-23 Animated intro on the first start
 

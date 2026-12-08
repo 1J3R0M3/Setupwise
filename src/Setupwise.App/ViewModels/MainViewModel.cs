@@ -262,6 +262,13 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             else Run();
             return;
         }
+        // An open log (and console) folds into a slim bar when another page is picked, so it does not cover every
+        // page (R-22). One click on the bar opens it again.
+        if (_pageNav is not null && _pageNav != value && IsLogOpen)
+        {
+            IsLogOpen = false;
+            IsLogMinimized = true;
+        }
         _pageNav = value;
         CurrentPage = value.Page;
         _icons.Request(value.Page.VisiblePackages);
@@ -798,8 +805,31 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
     [ObservableProperty]
     public partial bool IsLogOpen { get; set; }
 
+    partial void OnIsLogOpenChanged(bool value)
+    {
+        if (value) IsLogMinimized = false;
+    }
+
+    /// <summary>The log was folded into the slim bar at the bottom by switching pages.</summary>
+    [ObservableProperty]
+    public partial bool IsLogMinimized { get; set; }
+
+    /// <summary>Newest log line, shown in the folded log bar.</summary>
+    [ObservableProperty]
+    public partial string? LastLogLine { get; set; }
+
     [RelayCommand]
-    private void ToggleLog() => IsLogOpen = !IsLogOpen;
+    private void ToggleLog()
+    {
+        IsLogOpen = !IsLogOpen;
+        IsLogMinimized = false;
+    }
+
+    [RelayCommand]
+    private void RestoreLog() => IsLogOpen = true;
+
+    [RelayCommand]
+    private void DismissLogBar() => IsLogMinimized = false;
 
     [RelayCommand]
     private void ClearLog() => LogLines.Clear();
@@ -818,6 +848,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         dispatcher.BeginInvoke(() =>
         {
             LogLines.Add(line);
+            if (!string.IsNullOrWhiteSpace(line)) LastLogLine = line.Trim();
             while (LogLines.Count > MaxLogLines) LogLines.RemoveAt(0);
         });
     }

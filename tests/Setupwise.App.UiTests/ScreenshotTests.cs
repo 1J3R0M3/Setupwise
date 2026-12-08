@@ -147,6 +147,16 @@ public class ScreenshotTests
         Pump();
         Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zz-log-and-info", full: false);
 
+        // Another page folds the log into a slim bar (R-22); the bar opens it again.
+        vm.SelectedNav = vm.NavItems[0];
+        Pump();
+        Assert.False(vm.IsLogOpen);
+        Assert.True(vm.IsLogMinimized);
+        Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zz-log-folded", full: false);
+        vm.RestoreLogCommand.Execute(null);
+        Assert.True(vm.IsLogOpen);
+        Assert.False(vm.IsLogMinimized);
+
         // Welcome tour: first step and the right-click step.
         vm.IsLogOpen = false;
         vm.IsConsoleOpen = false;

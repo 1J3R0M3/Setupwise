@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **The log folds away when you switch pages** (R-22): it shrinks into a slim bar at the bottom that shows the newest
+  log line (and a spinner while something runs); one click opens it again, × hides it.
+
 ## [1.0.0] - 2026-10-31
 
 Setupwise 1.0: the app catalog of WinUtil, Windows tweaks, ignored packages like UniGetUI and a new start page with a
