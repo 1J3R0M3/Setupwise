@@ -56,7 +56,13 @@
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type vm:InstalledViewModel}">
-              <ui:Button Content="{loc:Tr Updates_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}" />
+              <StackPanel Orientation="Horizontal">
+                <ui:TextBox Width="260" PlaceholderText="{loc:Tr Installed_Filter}" Icon="{ui:SymbolIcon Filter24}" ClearButtonEnabled="True"
+                            Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button Margin="8,0,0,0" Content="{loc:Tr Updates_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}" />
+                <ui:Button Margin="8,0,0,0" Content="{loc:Tr Installed_UninstallSelected}" Icon="{ui:SymbolIcon Delete24}"
+                           Command="{Binding UninstallSelectedCommand}" ToolTip="{loc:Tr Installed_UninstallSelected_Tooltip}" />
+              </StackPanel>
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type vm:SelectionViewModel}">

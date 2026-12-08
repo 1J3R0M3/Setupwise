@@ -160,6 +160,23 @@ public class ScreenshotTests
         vm.Tour.CloseCommand.Execute(null);
         Assert.True(settings.TourSeen);
 
+        // Installed apps (R-21): filter, then uninstall one (the confirmation is answered with yes).
+        vm.Confirm = (_, _, _) => Task.FromResult(true);
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == vm.Installed);
+        vm.Installed.Filter = "zip";
+        Pump();
+        Assert.Equal([sevenZip], vm.Installed.Items);
+        Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zm-installed-filter", full: false);
+        Wait(vm.UninstallAsync([sevenZip]));
+        Assert.False(sevenZip.IsInstalled);
+        Assert.DoesNotContain(sevenZip, store.Installed);
+        Assert.Empty(vm.Installed.Items);
+        vm.Installed.Filter = string.Empty;
+        Assert.Equal(store.Installed, vm.Installed.Items);
+        Wait(vm.ReinstallAsync(vlc, clean: true));
+        Assert.True(vlc.IsInstalled);
+        Assert.Contains(vlc, vm.Installed.Items);
+
         window.Close();
     }
 

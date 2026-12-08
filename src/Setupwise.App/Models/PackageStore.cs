@@ -95,6 +95,18 @@ public sealed class PackageStore
         }
     }
 
+    /// <summary>Called after a successful uninstall.</summary>
+    public void MarkUninstalled(PackageItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        item.IsInstalled = false;
+        item.IsPinned = false;
+        item.Version = null;
+        item.AvailableVersion = null;
+        Updates.Remove(item);
+        Installed.Remove(item);
+    }
+
     /// <summary>Hides the update of this item, e.g. after "Skip this version" or excluding the app from updates.</summary>
     public void HideUpdate(PackageItem item)
     {

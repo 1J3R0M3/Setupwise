@@ -18,17 +18,17 @@ public static class WingetArguments
     public static IReadOnlyList<string> Operation(string packageId, OperationKind kind, InstallOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var args = new List<string>
+        return kind switch
         {
-            kind == OperationKind.Upgrade ? "upgrade" : "install",
-            "--id", packageId, "--exact", "--source", Source,
+            OperationKind.Uninstall => Uninstall(packageId, options),
+            OperationKind.Repair => Repair(packageId, options),
+            _ => InstallOrUpgrade(packageId, kind, options),
         };
+    }
 
-        switch (options.Mode)
-        {
-            case InstallMode.Silent: args.Add("--silent"); break;
-            case InstallMode.Interactive: args.Add("--interactive"); break;
-        }
+    private static List<string> InstallOrUpgrade(string packageId, OperationKind kind, InstallOptions options)
+    {
+        var args = Start(kind == OperationKind.Upgrade ? "upgrade" : "install", packageId, options);
 
         switch (options.Scope)
         {
@@ -50,11 +50,53 @@ public static class WingetArguments
         if (options.IgnoreLocalArchiveMalwareScan) args.Add("--ignore-local-archive-malware-scan");
 
         args.Add("--accept-package-agreements");
-        // --disable-interactivity only concerns winget's own prompts; to be safe it is left out
-        // when the user explicitly wants to see the installer.
-        args.AddRange(options.Mode == InstallMode.Interactive ? ["--accept-source-agreements"] : Agreements);
+        AddAgreements(args, options);
         return args;
     }
+
+    /// <summary>
+    /// "winget uninstall". Only silent/interactive and --force apply. --scope is a filter for the installed copy there,
+    /// so the install setting is not passed (it could miss an app installed the other way). No
+    /// --accept-package-agreements: uninstall does not know that option.
+    /// </summary>
+    private static List<string> Uninstall(string packageId, InstallOptions options)
+    {
+        var args = Start("uninstall", packageId, options);
+        if (options.Force) args.Add("--force");
+        AddAgreements(args, options);
+        return args;
+    }
+
+    /// <summary>
+    /// "winget repair" runs the repair of the installed app's installer. Scope, architecture and language are left to
+    /// winget, so it matches the installed copy; repair has no --skip-dependencies.
+    /// </summary>
+    private static List<string> Repair(string packageId, InstallOptions options)
+    {
+        var args = Start("repair", packageId, options);
+        if (options.Force) args.Add("--force");
+        if (options.IgnoreSecurityHash) args.Add("--ignore-security-hash");
+        if (options.IgnoreLocalArchiveMalwareScan) args.Add("--ignore-local-archive-malware-scan");
+        args.Add("--accept-package-agreements");
+        AddAgreements(args, options);
+        return args;
+    }
+
+    private static List<string> Start(string command, string packageId, InstallOptions options)
+    {
+        var args = new List<string> { command, "--id", packageId, "--exact", "--source", Source };
+        switch (options.Mode)
+        {
+            case InstallMode.Silent: args.Add("--silent"); break;
+            case InstallMode.Interactive: args.Add("--interactive"); break;
+        }
+        return args;
+    }
+
+    // --disable-interactivity only concerns winget's own prompts; to be safe it is left out
+    // when the user explicitly wants to see the installer.
+    private static void AddAgreements(List<string> args, InstallOptions options) =>
+        args.AddRange(options.Mode == InstallMode.Interactive ? ["--accept-source-agreements"] : Agreements);
 
     public static IReadOnlyList<string> UpgradeList(InstallOptions options)
     {

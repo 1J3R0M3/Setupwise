@@ -11,6 +11,10 @@ public enum OperationKind
 {
     Install,
     Upgrade,
+    /// <summary>winget uninstall.</summary>
+    Uninstall,
+    /// <summary>winget repair: runs the installer's repair (not every installer supports it).</summary>
+    Repair,
 }
 
 public enum OperationOutcome
@@ -26,6 +30,8 @@ public enum OperationOutcome
     AppInUse,
     /// <summary>The app is excluded from updates with a winget pin.</summary>
     Pinned,
+    /// <summary>The app's installer cannot do this (e.g. no repair or no uninstall entry).</summary>
+    NotSupported,
     Cancelled,
     Failed,
 }
