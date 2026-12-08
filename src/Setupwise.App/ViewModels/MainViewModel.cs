@@ -211,10 +211,27 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         Home.ShowSelectionCommand = new RelayCommand(() => SelectedNav = _selectionNav);
         Home.ShowUpdatesCommand = new RelayCommand(() => SelectedNav = _updatesNav);
         Settings.StartTourCommand = Tour.StartCommand;
-        if (!settings.TourSeen) Tour.Start();
+
+        // The animated intro opens exactly when the tour used to start by itself: on the very first start.
+        Intro = new IntroViewModel(AppPaths.Features, Tour.Start, () =>
+        {
+            _settings.TourSeen = true;
+            _settings.Save();
+        });
+        Settings.StartIntroCommand = Intro.OpenCommand;
+        if (!settings.TourSeen) Intro.Open();
     }
 
     public TourViewModel Tour { get; }
+    public IntroViewModel Intro { get; }
+
+    /// <summary>Esc closes whichever overlay is open: the intro ("Get started") or the tour ("Skip").</summary>
+    [RelayCommand]
+    private void Escape()
+    {
+        if (Intro.IsOpen) Intro.GetStartedCommand.Execute(null);
+        else Tour.CloseCommand.Execute(null);
+    }
 
     public UserCategoriesService Categories => _categories;
     public HomeViewModel Home { get; }
