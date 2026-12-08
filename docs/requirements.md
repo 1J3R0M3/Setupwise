@@ -29,6 +29,9 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-18 | [Catalog based on WinUtil](#r-18-catalog-based-on-winutil) | M | done (1.0.0) |
 | R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks |
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
+| R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | in progress |
+| R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | in progress |
+| R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | in progress |
 
 ---
 
@@ -334,3 +337,31 @@ that account (same as WinUtil).
 - **Update without hash check** in the context menu of an update (and under *Try again*): `--ignore-security-hash`
   for that one run. winget only accepts it after `InstallerHashOverride` was enabled (admin); the tooltip says how.
 - **German texts reworked** (maintainer feedback: partly awkward, partly misleading).
+
+## R-21 Manage installed apps
+
+**Wanted (maintainer):** manage the installed programs on the *Installed* page: uninstall, reinstall and the other
+usual actions (like UniGetUI), not only update.
+
+**Proposal:** new operations *uninstall* and *repair* next to install/upgrade (`winget uninstall`, `winget repair`),
+run through the same queue, log and status pills. Context menu of an installed app: *Uninstall* (asks first),
+*Reinstall* (`install --force`), *Uninstall and reinstall*, *Repair*, *Show details* (`winget show` in the console),
+*Copy package id*. The *Installed* page gets a filter box and *Uninstall selected*. Both builds (Store and
+installer/zip) – winget itself asks for admin rights where the uninstaller needs them.
+
+## R-22 Log panel folds away when changing pages
+
+**Wanted (maintainer):** the log that opens while installing should not stay over every page; when another page is
+picked it should disappear or fold into a small tab.
+
+**Proposal:** switching pages folds an open log (and console) into a slim bar at the bottom of the page that shows the
+newest log line and opens the log again with one click; it can be closed for good with its × button.
+
+## R-23 Animated intro on the first start
+
+**Wanted (maintainer):** a short animated intro on the very first start, in addition to the welcome tour.
+
+**Proposal:** a full-window welcome screen with an animated logo and the main features appearing one after another,
+then *Take the tour* or *Get started*. The feature list follows the build (tweaks only in the installer/zip build,
+updates by the Store in the Store build). Animations are skipped when Windows has animations turned off. Can be
+watched again from *Settings*.
