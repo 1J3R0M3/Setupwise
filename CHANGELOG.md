@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Animated intro** on the very first start (R-23): the main features at a glance (tweaks only in the installer/zip build),
   then *Take the short tour* or *Get started*. Watch it again under *Settings → Advanced*. No animation when
   Windows animations are turned off.
+- Catalog: **Moonfin**, a modern Jellyfin client, next to Jellyfin Media Player.
+- Catalog: OpenCode uses its new winget id `Anomaly.OpenCode` (`SST.opencode` was removed from winget).
 
 ### Changed
 - **The log folds away when you switch pages** (R-22): it shrinks into a slim bar at the bottom that shows the newest
