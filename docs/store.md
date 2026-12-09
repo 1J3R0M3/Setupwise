@@ -217,5 +217,6 @@ installer version on the PC):
 - [App package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements) – signing, version numbers, package types
 - [Microsoft Store Policies 7.20](https://learn.microsoft.com/windows/apps/publish/store-policies)
 - [Open a developer account](https://learn.microsoft.com/windows/apps/publish/partner-center/open-a-developer-account) – fees, account types
+- [Store listing info](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info) – *What's new in this version* (formerly *Release notes*): per language, max. 1500 characters, leave empty on the first submission; texts per release in `store-listing.md`
 - [Create an app submission](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/create-app-submission), [Screenshots and images](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images)
 - [Add-AppxPackage](https://learn.microsoft.com/powershell/module/appx/add-appxpackage) – `-Register`

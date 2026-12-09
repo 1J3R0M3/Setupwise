@@ -35,6 +35,15 @@ Für Neugierige: Installationsoptionen wie stille Installation, nur für mich od
 Setupwise ist kostenlos und quelloffen (GPL-3.0), ohne Werbung, ohne Konto und ohne Telemetrie. Oberfläche auf Deutsch und Englisch, mit hellem und dunklem Design.
 ```
 
+### Neuigkeiten in dieser Version (max. 1500 Zeichen, beim ersten Einreichen leer lassen)
+
+Version 1.1.0:
+- Installierte Programme verwalten: per Rechtsklick neu installieren, reparieren oder deinstallieren. Die Seite „Installiert“ hat jetzt ein Filterfeld und „Auswahl deinstallieren“.
+- Bei jedem Programm: Details anzeigen und Paket-ID kopieren.
+- Neues animiertes Intro beim ersten Start; jederzeit erneut ansehbar in den Einstellungen.
+- Das Protokoll klappt beim Seitenwechsel zu einer schmalen Leiste ein, statt jede Seite zu verdecken.
+- Neu im Katalog: Moonfin (Jellyfin-Client).
+
 ### Produktfeatures
 
 ```
@@ -118,6 +127,15 @@ For the curious: install options such as silent install, just for me or for all 
 
 Setupwise is free and open source (GPL-3.0), with no ads, no account and no telemetry. Available in English and German, with light and dark theme.
 ```
+
+### What's new in this version (max. 1500 characters, leave empty on the first submission)
+
+Version 1.1.0:
+- Manage installed apps: right-click to reinstall, repair or uninstall them. The "Installed" page now has a filter box and "Uninstall selected".
+- Every app: show details and copy its package id.
+- New animated intro on the first start; watch it again any time in the settings.
+- The log folds into a slim bar when you switch pages instead of covering every page.
+- New in the catalog: Moonfin (Jellyfin client).
 
 ### Product features
 
