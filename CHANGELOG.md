@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Code signing via SignPath Foundation in the release workflow (program files and installer), once the application
+  is accepted. See `CODE_SIGNING.md`.
+
 ### Fixed
 - Setupwise no longer crashes on start when *Light* or *Dark* is chosen under *Settings → Theme* ("You cannot unwatch
   a window that is not yet loaded"). Only *System* started.

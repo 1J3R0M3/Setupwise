@@ -3,6 +3,10 @@ name: Release
 # Create a release by pushing a tag, e.g.:
 #   git tag v0.1.1 && git push origin v0.1.1
 # The version in Directory.Build.props (VersionPrefix) must match the tag.
+#
+# Code signing (R-15, see CODE_SIGNING.md) runs when the repository variable SIGNPATH_ORGANIZATION_ID and the secret
+# SIGNPATH_API_TOKEN are set. Every signing request must be approved in SignPath, so the workflow waits for you there
+# twice: first Setupwise's own program files, then the installer. Without that configuration, releases stay unsigned.
 
 on:
   push:
@@ -10,10 +14,12 @@ on:
 
 permissions:
   contents: write
+  actions: read   # SignPath downloads the uploaded artifacts
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
 
 jobs:
   release:
@@ -42,10 +48,89 @@ jobs:
         shell: pwsh
         run: ./scripts/Build-Release.ps1 -Version '${{ steps.version.outputs.version }}' -Stage Publish
 
-      # ---- Installer and portable zip ------------------------------------------------------------
+      # ---- Signing round 1: Setupwise's own program files (.signpath/artifact-configurations/app.xml) -----
+      - name: Upload unsigned program files
+        id: unsigned-app
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-app
+          path: |
+            artifacts/publish/Setupwise.exe
+            artifacts/publish/Setupwise.dll
+            artifacts/publish/Setupwise.Core.dll
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Sign program files (approve in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Setupwise' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: artifacts/signed-app
+
+      - name: Use signed program files
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item artifacts/signed-app/* artifacts/publish/ -Force
+
+      # ---- Installer and portable zip (both contain the signed program files) ----------------------------
       - name: Build installer and portable zip
         shell: pwsh
         run: ./scripts/Build-Release.ps1 -Version '${{ steps.version.outputs.version }}' -Stage Package
+
+      # ---- Signing round 2: the installer (.signpath/artifact-configurations/installer.xml) ---------------
+      - name: Upload unsigned installer
+        id: unsigned-installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: artifacts/dist/*-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Sign installer (approve in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Setupwise' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: artifacts/signed-installer
+
+      - name: Use signed installer and update checksums
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item artifacts/signed-installer/* artifacts/dist/ -Force
+          ./scripts/Build-Release.ps1 -Version '${{ steps.version.outputs.version }}' -Stage Checksums
+
+      - name: Verify signatures
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          # The installer, and the program files inside the portable zip (what users actually run)
+          $zip = Get-Item artifacts/dist/*-portable-x64.zip
+          $check = Join-Path $env:RUNNER_TEMP 'zip-check'
+          Expand-Archive $zip.FullName -DestinationPath $check -Force
+          $files = @(Get-ChildItem artifacts/dist/*-Setup-x64.exe) +
+                   @('Setupwise.exe', 'Setupwise.dll', 'Setupwise.Core.dll' | ForEach-Object { Get-Item (Join-Path $check $_) })
+          foreach ($file in $files) {
+            $sig = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($sig.Status) ($($sig.SignerCertificate.Subject))"
+            if ($sig.Status -ne 'Valid') { throw "$($file.Name) is not validly signed" }
+          }
 
       # ---- Release --------------------------------------------------------------------------------
       - name: Create GitHub release
@@ -59,6 +144,9 @@ jobs:
           $match = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
           $notes = if ($match.Success) { $match.Groups[1].Value.Trim() } else { "Setupwise $version" }
           $notes += "`n`n---`n**Checksums:** see ``SHA256SUMS.txt``."
+          if ($env:SIGN -eq 'true') {
+            $notes += "  `n**Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See [CODE_SIGNING.md](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING.md)."
+          }
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
 
           $flags = @()
