@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Set up a new Windows PC in minutes.</b><br>
-  Pick your apps, click <i>Install</i>, grab a coffee.
+  Tick the apps you want, click <i>Install</i> and let it run.
 </p>
 
 <p align="center">
@@ -33,23 +33,22 @@
 
 ---
 
-A new PC usually means an afternoon of the same routine: open the browser, find the download page, dodge the fake
-download buttons, click *Next* five times, untick the toolbar, repeat for the next app. Setupwise turns that into a
-checklist. Tick what you want, click *Install*, and it installs one app after another while you do something else.
+A new PC usually means a whole afternoon of the same routine. Open the browser, find the download page, avoid the
+fake download buttons, click *Next* five times, untick the toolbar. Then the next app. Setupwise turns that into a
+checklist. You tick what you want, click *Install*, and it installs one app after another while you do something else.
 
-Under the hood it uses **winget**, the package manager that Microsoft builds into Windows. Every app comes from
-the official winget source, which points to the vendor's own installer. Setupwise never downloads installers itself.
+Under the hood it uses winget, the package manager Microsoft ships with Windows. Every app comes from the official
+winget source, which points to the vendor's own installer. Setupwise itself doesn't download any installers.
 
-<!-- TODO: a few sentences in your own words: why you built Setupwise, who it is for (family PCs? fresh installs?),
-     what annoyed you about the existing tools. This is the part that makes the page yours. -->
+<!-- [FEHLT: a few sentences in my own words on why I built Setupwise and who it is for] -->
 
 ## Features
 
-### Pick your apps in seconds
+### Pick your apps
 
-More than 250 well-known apps in 10 categories, each with a short description – browsers, communication,
-documents, games, multimedia, developer and pro tools and more. Real app icons make it easy to find the right one.
-Not in the list? Search the whole winget catalog with thousands of apps.
+Over 250 well-known apps in 10 categories, each with a short description. Browsers, communication, documents,
+games, multimedia, developer and pro tools and more. The real app icons help you find the right one quickly.
+If an app isn't in the list, you can search the whole winget catalog with thousands of apps.
 
 <p align="center">
   <picture>
@@ -60,13 +59,13 @@ Not in the list? Search the whole winget catalog with thousands of apps.
 
 ### Start with a profile
 
-*Essentials*, *Home office*, *Gaming PC*, *Creator* and *Developer*: one click ticks everything that belongs
-together. Untick what you don't need, add what's missing.
+There are five profiles: *Essentials*, *Home office*, *Gaming PC*, *Creator* and *Developer*. One click ticks all
+the apps that belong to a profile. Then you untick what you don't need and add what's missing.
 
 ### See everything before you install
 
-*Your selection* lists every app you ticked. Right-click an app to choose who it is installed for (only you or
-all users) and how (silently or with the installer's own wizard). Setupwise remembers that choice for the app.
+*Your selection* lists every app you ticked. Right-click an app to choose who gets it (only you or all users) and
+how it installs (silently or with the installer's own wizard). Setupwise remembers that for the app.
 
 <p align="center">
   <picture>
@@ -77,10 +76,10 @@ all users) and how (silently or with the installer's own wizard). Setupwise reme
 
 ### Windows tweaks
 
-Turn off telemetry and Bing results in the Start menu, show file extensions, move the taskbar icons to the left,
-get *End task* in the taskbar and more – 19 tweaks based on [WinUtil](https://github.com/ChrisTitusTech/winutil).
-Setupwise shows which ones are already active, can create a restore point first, and every tweak can be undone
-with one click.
+There are 19 tweaks based on [WinUtil](https://github.com/ChrisTitusTech/winutil). For example turning off telemetry
+and Bing results in the Start menu, showing file extensions, moving the taskbar icons to the left or adding
+*End task* to the taskbar. Setupwise shows which ones are already active and can create a restore point first.
+Every tweak can be undone with one click.
 
 <p align="center">
   <picture>
@@ -89,69 +88,70 @@ with one click.
   </picture>
 </p>
 
-### And after the setup
+### After the setup
 
-- **Updates** – see which installed apps have a newer version and update them all at once.
-- **Ignore packages** – skip a single version or ignore an app's updates for good.
-- **Installed apps** – reinstall, repair or uninstall with a right-click.
-- **Take your setup with you** – save your selection as a `.setupwise` file and open it on the next PC.
-- **Own categories** – put together your own lists, e.g. "Mum's laptop" or "Work PC".
-- **For power users** – installation options (scope, architecture, installer language), a console for your own
+- Updates: see which installed apps have a newer version and update all of them at once.
+- Ignore packages: skip a single version or ignore an app's updates for good.
+- Installed apps: reinstall, repair or uninstall with a right-click.
+- Take your setup with you: save your selection as a `.setupwise` file and open it on the next PC.
+- Own categories: make your own lists, e.g. "Mum's laptop" or "Work PC".
+- For power users there are installation options (scope, architecture, installer language), a console for your own
   winget commands and a detailed log.
-- **Feels like Windows 11** – Mica, light and dark mode, English and German.
+- It looks like Windows 11, with Mica and light and dark mode. The app is in English and German.
 
 ## Download and install
 
-1. Download **`Setupwise-x.y.z-Setup-x64.exe`** from the [latest release](https://github.com/1J3R0M3/Setupwise/releases/latest).
-2. Run it and follow the wizard. No admin rights needed.
+1. Download `Setupwise-x.y.z-Setup-x64.exe` from the [latest release](https://github.com/1J3R0M3/Setupwise/releases/latest).
+2. Run it and follow the wizard. You don't need admin rights.
 
-Prefer no installer? The **portable zip** on the same page runs from any folder.
+If you'd rather not install anything, there's also a portable zip on the same page. It runs from any folder.
 
-**Requirements:** Windows 10 (1809 or later) or Windows 11, x64, and *App Installer* from the Microsoft Store.
-It is preinstalled on current Windows versions; if it is missing, Setupwise tells you where to get it.
+You need Windows 10 (1809 or later) or Windows 11 on x64, and *App Installer* from the Microsoft Store. It comes
+preinstalled on current Windows versions. If it's missing, Setupwise tells you where to get it.
 
 > [!NOTE]
-> Setupwise releases up to 1.1.0 are not code-signed, so Windows SmartScreen may warn you the first time.
-> Choose *More info → Run anyway*. You can check the download against `SHA256SUMS.txt` on the release page.
+> Releases up to 1.1.0 aren't code-signed, so Windows SmartScreen may show a warning the first time you run
+> Setupwise. Click *More info* and then *Run anyway*. If you want to check the download, compare it with
+> `SHA256SUMS.txt` on the release page.
 
 ### Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-What is signed, team roles and approval: [CODE_SIGNING.md](CODE_SIGNING.md). The application with SignPath Foundation
-is in progress. Privacy: [PRIVACY.md](PRIVACY.md).
+What gets signed, who does what and how releases are approved is in [CODE_SIGNING.md](CODE_SIGNING.md). The
+application with SignPath Foundation is still in progress. The privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ## FAQ
 
 <details>
 <summary><b>Where do the apps come from? Is that safe?</b></summary>
 
-Setupwise runs `winget install --id <app> --exact` for every app you selected. winget downloads the installer from
+For every app you selected, Setupwise runs `winget install --id <app> --exact`. winget downloads the installer from
 the vendor's own address listed in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) and checks its
-SHA-256 hash before running it. The catalog only contains well-known apps from the official vendors – no trial-ware,
-no adware.
+SHA-256 hash before running it. The catalog only has well-known apps from the official vendors. No trialware, no
+adware.
 </details>
 
 <details>
 <summary><b>Do I need admin rights?</b></summary>
 
-Not for Setupwise itself. Some apps need them to install; Windows then asks with its normal prompt. To avoid
-several prompts in a row, start Setupwise as administrator (*Settings → Advanced*).
+Not for Setupwise itself. Some apps need them to install, and Windows then asks with its usual prompt. If you don't
+want several prompts in a row, start Setupwise as administrator (*Settings → Advanced*).
 </details>
 
 <details>
 <summary><b>What does Setupwise send over the internet?</b></summary>
 
-No telemetry, no account. Besides winget itself, Setupwise only loads app icons from the vendors' websites and checks
-GitHub for a new Setupwise version. Both can be turned off. Details in the [privacy policy](PRIVACY.md).
+No telemetry, no account. Apart from winget, Setupwise only loads app icons from the vendors' websites and checks
+GitHub for a new version of Setupwise. You can turn both off. The details are in the [privacy policy](PRIVACY.md).
 </details>
 
 <details>
 <summary><b>How is this different from WinUtil or UniGetUI?</b></summary>
 
-Both are great tools and Setupwise borrows ideas from them: the catalog categories and the tweaks come from
-[WinUtil](https://github.com/ChrisTitusTech/winutil), ignoring packages works like in
-[UniGetUI](https://github.com/Devolutions/UniGetUI). Setupwise aims to be simpler: one window, plain language,
-sensible defaults, so you can hand it to someone who has never heard of a package manager.
+Both are good tools and Setupwise borrows from them. The catalog categories and the tweaks come from
+[WinUtil](https://github.com/ChrisTitusTech/winutil), and ignoring packages works like in
+[UniGetUI](https://github.com/Devolutions/UniGetUI). The difference is that Setupwise tries to stay simple. One
+window, plain language and sensible defaults, so you can hand it to someone who has never heard of a package manager.
 </details>
 
 <details>
@@ -162,9 +162,9 @@ Yes. Every tweak has an *Undo*, and Setupwise can create a Windows restore point
 
 ## Contributing
 
-Contributions are very welcome – especially **new apps for the catalog** and **translations**. Neither needs any
-C# knowledge. Found a bug or missing an app? [Open an issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose).
-See [CONTRIBUTING.md](CONTRIBUTING.md) for details and [SECURITY.md](SECURITY.md) for reporting security issues.
+Help is welcome, especially new apps for the catalog and translations. You don't need to know C# for either.
+If you found a bug or an app is missing, [open an issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose).
+More on that in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues as described in [SECURITY.md](SECURITY.md).
 
 ## License and credits
 

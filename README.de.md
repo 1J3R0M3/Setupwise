@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Deinen neuen Windows-PC in Minuten einrichten.</b><br>
-  Programme anhaken, auf <i>Installieren</i> klicken, Kaffee holen.
+  Programme anhaken, auf <i>Installieren</i> klicken und laufen lassen.
 </p>
 
 <p align="center">
@@ -33,25 +33,25 @@
 
 ---
 
-Ein neuer PC heißt meistens: ein Nachmittag lang dasselbe Spiel. Browser auf, Download-Seite suchen, an den falschen
-„Download“-Buttons vorbeiklicken, fünfmal *Weiter*, Toolbar abwählen – und dann das nächste Programm. Setupwise macht
+Ein neuer PC heißt meistens einen Nachmittag lang dasselbe. Browser auf, Download-Seite suchen, an den falschen
+„Download“-Buttons vorbeiklicken, fünfmal *Weiter*, Toolbar abwählen. Dann das nächste Programm. Setupwise macht
 daraus eine Checkliste. Du hakst an, was du brauchst, klickst auf *Installieren*, und Setupwise installiert ein
-Programm nach dem anderen, während du etwas anderes machst.
+Programm nach dem anderen. Du kannst in der Zeit was anderes machen.
 
-Im Hintergrund arbeitet **winget**, die Paketverwaltung, die Microsoft in Windows eingebaut hat. Jedes Programm kommt
-aus der offiziellen winget-Quelle, die auf den Installer des Herstellers verweist. Setupwise lädt selbst keine
+Im Hintergrund läuft winget, die Paketverwaltung, die Microsoft direkt in Windows eingebaut hat. Jedes Programm kommt
+aus der offiziellen winget-Quelle, und die verweist auf den Installer des Herstellers. Setupwise selbst lädt keine
 Installer herunter.
 
-<!-- TODO: ein paar Sätze in deinen eigenen Worten: warum du Setupwise gebaut hast, für wen (Familien-PCs?
-     Neuinstallationen?), was dich an den bestehenden Tools gestört hat. Das macht die Seite zu deiner. -->
+<!-- [FEHLT: ein paar Sätze in meinen eigenen Worten, warum ich Setupwise gebaut habe und für wen es gedacht ist] -->
 
 ## Funktionen
 
-### Programme in Sekunden aussuchen
+### Programme aussuchen
 
-Über 250 bekannte Programme in 10 Kategorien, jedes mit kurzer Beschreibung – Browser, Kommunikation, Dokumente,
-Spiele, Multimedia, Entwicklung, Profi-Tools und mehr. Echte Programm-Icons helfen, das richtige schnell zu finden.
-Nicht dabei? Dann durchsuchst du den kompletten winget-Katalog mit tausenden Programmen.
+Über 250 bekannte Programme in 10 Kategorien, jedes mit einer kurzen Beschreibung. Browser, Kommunikation,
+Dokumente, Spiele, Multimedia, Entwicklung, Profi-Tools und mehr. Die echten Programm-Icons helfen, das richtige
+schnell zu finden. Ist ein Programm nicht dabei, kannst du den kompletten winget-Katalog mit tausenden Programmen
+durchsuchen.
 
 <p align="center">
   <picture>
@@ -62,14 +62,14 @@ Nicht dabei? Dann durchsuchst du den kompletten winget-Katalog mit tausenden Pro
 
 ### Mit einem Profil starten
 
-*Grundausstattung*, *Homeoffice*, *Gaming-PC*, *Creator* und *Entwickler*: Ein Klick hakt alles an, was zusammengehört.
-Was du nicht brauchst, wählst du wieder ab, was fehlt, kommt dazu.
+Es gibt fünf Profile: *Grundausstattung*, *Homeoffice*, *Gaming-PC*, *Creator* und *Entwickler*. Ein Klick auf ein
+Profil hakt alle Programme an, die dazugehören. Was du nicht brauchst, nimmst du wieder raus, und was fehlt, kommt dazu.
 
 ### Vor dem Installieren alles im Blick
 
 Unter *Deine Auswahl* steht jedes Programm, das du angehakt hast. Per Rechtsklick legst du fest, für wen es installiert
-wird (nur für dich oder für alle Benutzer) und wie (still oder mit dem Installer-Assistenten des Herstellers).
-Setupwise merkt sich das für jedes Programm.
+wird (nur für dich oder für alle Benutzer) und wie (still oder mit dem Assistenten des Herstellers). Setupwise merkt
+sich das pro Programm.
 
 <p align="center">
   <picture>
@@ -80,10 +80,10 @@ Setupwise merkt sich das für jedes Programm.
 
 ### Windows-Tweaks
 
-Telemetrie und Bing-Ergebnisse im Startmenü abschalten, Dateiendungen anzeigen, Taskleisten-Icons nach links,
-*Task beenden* in der Taskleiste und mehr – 19 Tweaks auf Basis von [WinUtil](https://github.com/ChrisTitusTech/winutil).
-Setupwise zeigt, welche schon aktiv sind, legt auf Wunsch vorher einen Wiederherstellungspunkt an, und jeder Tweak
-lässt sich mit einem Klick rückgängig machen.
+Es gibt 19 Tweaks auf Basis von [WinUtil](https://github.com/ChrisTitusTech/winutil). Zum Beispiel Telemetrie und
+Bing-Ergebnisse im Startmenü abschalten, Dateiendungen anzeigen, die Taskleisten-Icons nach links holen oder
+*Task beenden* in die Taskleiste bringen. Setupwise zeigt, welche Tweaks schon aktiv sind, und legt auf Wunsch vorher
+einen Wiederherstellungspunkt an. Jeder Tweak lässt sich mit einem Klick rückgängig machen.
 
 <p align="center">
   <picture>
@@ -92,38 +92,38 @@ lässt sich mit einem Klick rückgängig machen.
   </picture>
 </p>
 
-### Und nach der Einrichtung
+### Nach der Einrichtung
 
-- **Updates** – zeigt, für welche installierten Programme es neue Versionen gibt, und aktualisiert alle auf einmal.
-- **Pakete ignorieren** – eine einzelne Version überspringen oder die Updates eines Programms dauerhaft ignorieren.
-- **Installierte Programme** – per Rechtsklick neu installieren, reparieren oder deinstallieren.
-- **Einrichtung mitnehmen** – Auswahl als `.setupwise`-Datei speichern und auf dem nächsten PC öffnen.
-- **Eigene Kategorien** – eigene Listen anlegen, z. B. „Mamas Laptop“ oder „Arbeits-PC“.
-- **Für Fortgeschrittene** – Installationsoptionen (für wen, Architektur, Sprache des Installers), eine Konsole für
+- Updates: zeigt, für welche installierten Programme es eine neue Version gibt, und aktualisiert alle auf einmal.
+- Pakete ignorieren: eine einzelne Version überspringen oder die Updates eines Programms dauerhaft ignorieren.
+- Installierte Programme: per Rechtsklick neu installieren, reparieren oder deinstallieren.
+- Einrichtung mitnehmen: die Auswahl als `.setupwise`-Datei speichern und auf dem nächsten PC öffnen.
+- Eigene Kategorien: eigene Listen anlegen, z. B. „Mamas Laptop“ oder „Arbeits-PC“.
+- Für Fortgeschrittene gibt es Installationsoptionen (für wen, Architektur, Sprache des Installers), eine Konsole für
   eigene winget-Befehle und ein ausführliches Protokoll.
-- **Fühlt sich an wie Windows 11** – Mica, heller und dunkler Modus, Deutsch und Englisch.
+- Setupwise sieht aus wie Windows 11, mit Mica und hellem und dunklem Modus. Die App gibt es auf Deutsch und Englisch.
 
 ## Herunterladen und installieren
 
-1. **`Setupwise-x.y.z-Setup-x64.exe`** aus dem [neuesten Release](https://github.com/1J3R0M3/Setupwise/releases/latest) herunterladen.
-2. Ausführen und dem Assistenten folgen. Adminrechte sind nicht nötig.
+1. `Setupwise-x.y.z-Setup-x64.exe` aus dem [neuesten Release](https://github.com/1J3R0M3/Setupwise/releases/latest) herunterladen.
+2. Ausführen und dem Assistenten folgen. Adminrechte brauchst du dafür nicht.
 
-Lieber ohne Installation? Die **portable ZIP** von derselben Seite läuft aus jedem Ordner.
+Wenn du nichts installieren willst, gibt es auf derselben Seite auch eine portable ZIP. Die läuft aus jedem Ordner.
 
-**Voraussetzungen:** Windows 10 (ab 1809) oder Windows 11, x64, und der *App-Installer* aus dem Microsoft Store.
-Er ist auf aktuellen Windows-Versionen vorinstalliert; fehlt er, zeigt Setupwise dir, wo du ihn bekommst.
+Du brauchst Windows 10 (ab 1809) oder Windows 11 auf x64 und den *App-Installer* aus dem Microsoft Store. Der ist auf
+aktuellen Windows-Versionen schon drauf. Fehlt er, zeigt dir Setupwise, wo du ihn bekommst.
 
 > [!NOTE]
-> Die Releases von Setupwise bis einschließlich 1.1.0 sind nicht signiert, deshalb kann Windows SmartScreen beim
-> ersten Start warnen. Dann *Weitere Informationen → Trotzdem ausführen* wählen. Den Download kannst du mit
-> `SHA256SUMS.txt` von der Release-Seite prüfen.
+> Setupwise ist bis einschließlich 1.1.0 nicht signiert. Deshalb kann Windows SmartScreen beim ersten Start warnen.
+> Klick dann auf *Weitere Informationen* und *Trotzdem ausführen*. Wenn du den Download prüfen willst, vergleich ihn
+> mit `SHA256SUMS.txt` von der Release-Seite.
 
 ### Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-Kostenlose Code-Signierung durch SignPath.io, Zertifikat von der SignPath Foundation. Was signiert wird, Rollen und
-Freigabe: [CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Der Antrag bei der SignPath Foundation läuft.
-Datenschutz: [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
+Kostenlose Code-Signierung durch SignPath.io, Zertifikat von der SignPath Foundation. Was signiert wird, wer welche
+Rolle hat und wie Releases freigegeben werden, steht in [CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Der Antrag
+bei der SignPath Foundation läuft noch. Die Datenschutzerklärung findest du in [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
 
 ## Häufige Fragen
 
@@ -133,32 +133,31 @@ Datenschutz: [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
 Setupwise ruft für jedes ausgewählte Programm `winget install --id <Programm> --exact` auf. winget lädt den Installer
 von der Adresse des Herstellers, die in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) hinterlegt
 ist, und prüft vor dem Start seine SHA-256-Prüfsumme. Im Katalog stehen nur bekannte Programme von den offiziellen
-Herstellern – keine Testversions-Fallen, keine Adware.
+Herstellern. Keine Testversions-Fallen, keine Adware.
 </details>
 
 <details>
 <summary><b>Brauche ich Adminrechte?</b></summary>
 
-Für Setupwise selbst nicht. Manche Programme brauchen sie zum Installieren; dann fragt Windows mit dem gewohnten
-Dialog nach. Damit nicht mehrere Abfragen hintereinander kommen, kannst du Setupwise als Administrator starten
-(*Einstellungen → Erweitert*).
+Für Setupwise selbst nicht. Manche Programme brauchen sie zum Installieren, dann fragt Windows ganz normal nach. Wenn
+du nicht mehrere Abfragen hintereinander willst, starte Setupwise direkt als Administrator (*Einstellungen → Erweitert*).
 </details>
 
 <details>
 <summary><b>Was schickt Setupwise ins Internet?</b></summary>
 
 Keine Telemetrie, kein Konto. Außer winget selbst lädt Setupwise nur Programm-Icons von den Websites der Hersteller
-und fragt bei GitHub nach einer neuen Setupwise-Version. Beides lässt sich abschalten. Details in der
+und fragt bei GitHub nach, ob es eine neue Version gibt. Beides kannst du abschalten. Details stehen in der
 [Datenschutzerklärung](PRIVACY.md#datenschutzerklärung).
 </details>
 
 <details>
 <summary><b>Was ist anders als bei WinUtil oder UniGetUI?</b></summary>
 
-Beide sind großartige Tools, und Setupwise übernimmt Ideen von ihnen: Die Katalog-Kategorien und die Tweaks stammen aus
+Beide sind gute Tools, und Setupwise übernimmt einiges von ihnen. Die Katalog-Kategorien und die Tweaks stammen aus
 [WinUtil](https://github.com/ChrisTitusTech/winutil), das Ignorieren von Paketen funktioniert wie in
-[UniGetUI](https://github.com/Devolutions/UniGetUI). Setupwise will einfacher sein: ein Fenster, verständliche
-Sprache, sinnvolle Voreinstellungen – damit du es auch jemandem geben kannst, der noch nie von einer Paketverwaltung
+[UniGetUI](https://github.com/Devolutions/UniGetUI). Setupwise soll aber einfacher sein. Ein Fenster, verständliche
+Sprache und sinnvolle Voreinstellungen, damit du es auch jemandem geben kannst, der noch nie von einer Paketverwaltung
 gehört hat.
 </details>
 
@@ -170,10 +169,10 @@ Ja. Jeder Tweak lässt sich rückgängig machen, und Setupwise kann vorher einen
 
 ## Mitmachen
 
-Beiträge sind sehr willkommen – besonders **neue Programme für den Katalog** und **Übersetzungen**. Für beides braucht
-man keine C#-Kenntnisse. Einen Fehler gefunden oder fehlt ein Programm?
-[Issue anlegen](https://github.com/1J3R0M3/Setupwise/issues/new/choose). Mehr dazu in [CONTRIBUTING.md](CONTRIBUTING.md)
-(auf Englisch), Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
+Hilfe ist willkommen, vor allem neue Programme für den Katalog und Übersetzungen. Für beides brauchst du keine
+C#-Kenntnisse. Wenn du einen Fehler gefunden hast oder ein Programm fehlt, leg einfach ein
+[Issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose) an. Mehr dazu steht in [CONTRIBUTING.md](CONTRIBUTING.md)
+(auf Englisch). Sicherheitslücken bitte so melden, wie es in [SECURITY.md](SECURITY.md) beschrieben ist.
 
 ## Lizenz und Dank
 
