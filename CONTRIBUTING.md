@@ -84,7 +84,9 @@ Release files (installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) o
 
 ### Code signing (SignPath)
 
-See [CODE_SIGNING.md](CODE_SIGNING.md) for the policy. The release workflow signs only when the repository has:
+Not set up: SignPath Foundation declined the application in December 2026 (see [CODE_SIGNING.md](CODE_SIGNING.md)),
+so the signing steps are skipped and releases are unsigned. They are kept for a later application. The release
+workflow signs only when the repository has:
 
 | Name | Kind | Value |
 |---|---|---|

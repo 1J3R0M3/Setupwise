@@ -110,15 +110,15 @@ You need Windows 10 (1809 or later) or Windows 11 on x64, and *App Installer* fr
 preinstalled on current Windows versions. If it's missing, Setupwise tells you where to get it.
 
 > [!NOTE]
-> Releases up to 1.1.0 aren't code-signed, so Windows SmartScreen may show a warning the first time you run
+> Setupwise isn't code-signed yet, so Windows SmartScreen may show a warning the first time you run
 > Setupwise. Click *More info* and then *Run anyway*. If you want to check the download, compare it with
 > `SHA256SUMS.txt` on the release page.
 
 ### Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-What gets signed, who does what and how releases are approved is in [CODE_SIGNING.md](CODE_SIGNING.md). The
-application with SignPath Foundation is still in progress. The privacy policy is in [PRIVACY.md](PRIVACY.md).
+Releases aren't signed yet: SignPath Foundation declined our application for now, because Setupwise is still too
+little known. What will be signed, who does what and how releases are approved is in [CODE_SIGNING.md](CODE_SIGNING.md).
+The privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ## FAQ
 

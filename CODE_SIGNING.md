@@ -1,13 +1,13 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-> **Status:** the application with SignPath Foundation is in progress. Releases up to 1.1.0 are not signed.
+> **Status:** Setupwise releases are **not code-signed**. SignPath Foundation declined the application in
+> December 2026 because the project does not have enough public visibility yet; it may apply again later. This policy
+> is kept for that and describes how releases will be signed then. The Microsoft Store version is signed by Microsoft.
 
 ## What is signed
 
-Only files built from this repository's source code by the [release workflow](.github/workflows/release.yml) on
-GitHub Actions:
+Once signing is set up: only files built from this repository's source code by the
+[release workflow](.github/workflows/release.yml) on GitHub Actions:
 
 - Setupwise's own program files: `Setupwise.exe`, `Setupwise.dll`, `Setupwise.Core.dll`
 - the installer `Setupwise-<version>-Setup-x64.exe`

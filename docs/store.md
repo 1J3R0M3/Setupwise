@@ -23,7 +23,7 @@ metadata and read by `AppPaths.Flavor`; `AppFeatures` (in `Setupwise.Core/Distri
 | `.setupwise` file association | registry, by Inno Setup | package manifest (`uap3:FileTypeAssociation`) |
 | Settings, categories, logs, icon cache | `%APPDATA%` / `%LOCALAPPDATA%` | same paths, but redirected by Windows, see [AppData](#appdata-redirection) |
 | *Open log folder* | opens the folder | opens the redirection target, because File Explorer does not see redirected files |
-| Signing | SignPath Foundation once accepted, unsigned up to 1.1.0 (R-15) | the Store signs the package |
+| Signing | unsigned, SignPath Foundation declined for now (R-15) | the Store signs the package |
 | Version in *Settings → About* | `0.3.0` | `0.3.0 (Microsoft Store)` |
 
 ## Build and test

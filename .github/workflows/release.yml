@@ -6,7 +6,8 @@ name: Release
 #
 # Code signing (R-15, see CODE_SIGNING.md) runs when the repository variable SIGNPATH_ORGANIZATION_ID and the secret
 # SIGNPATH_API_TOKEN are set. Every signing request must be approved in SignPath, so the workflow waits for you there
-# twice: first Setupwise's own program files, then the installer. Without that configuration, releases stay unsigned.
+# twice: first Setupwise's own program files, then the installer. Without that configuration, releases stay unsigned
+# (the case today: SignPath Foundation declined the application in December 2026; kept for a later application).
 
 on:
   push:

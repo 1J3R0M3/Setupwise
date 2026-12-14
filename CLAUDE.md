@@ -12,9 +12,11 @@ elevation, own update check) and the Microsoft Store MSIX (app installer only).
 
 - C# / .NET 10, WPF + [WPF-UI](https://github.com/lepoco/wpfui) 4.x (Fluent / Windows 11 look), MVVM with CommunityToolkit.Mvvm
 - License GPL-3.0-or-later, UI in English and German
-- Code signing (R-15): the maintainer chose **SignPath Foundation** (free for OSS, certificate in the foundation's name)
-  in December 2026; the application is in progress. Releases up to 1.1.0 are unsigned. Paid certificates are out
-  (no budget); Azure Artifact Signing is not available to individuals in the EU. See `CODE_SIGNING.md`.
+- Code signing (R-15): **SignPath Foundation declined** the application in December 2026 (not enough public visibility
+  yet: stars, forks, contributors, outside articles or discussions); reapplying later is welcome. Releases stay
+  unsigned; the SignPath steps in `release.yml` stay dormant until the repository variables are set. Free routes
+  today: Store MSIX (R-13) and winget-pkgs. Paid certificates and paid SignPath are out (no budget); Azure Artifact
+  Signing is not available to individuals in the EU. See `CODE_SIGNING.md`.
 - `legacy/` holds the original PowerShell version; it is no longer developed
 
 ## Commands

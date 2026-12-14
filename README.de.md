@@ -114,16 +114,15 @@ Du brauchst Windows 10 (ab 1809) oder Windows 11 auf x64 und den *App-Installer*
 aktuellen Windows-Versionen schon drauf. Fehlt er, zeigt dir Setupwise, wo du ihn bekommst.
 
 > [!NOTE]
-> Setupwise ist bis einschließlich 1.1.0 nicht signiert. Deshalb kann Windows SmartScreen beim ersten Start warnen.
+> Setupwise ist noch nicht signiert. Deshalb kann Windows SmartScreen beim ersten Start warnen.
 > Klick dann auf *Weitere Informationen* und *Trotzdem ausführen*. Wenn du den Download prüfen willst, vergleich ihn
 > mit `SHA256SUMS.txt` von der Release-Seite.
 
 ### Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-Kostenlose Code-Signierung durch SignPath.io, Zertifikat von der SignPath Foundation. Was signiert wird, wer welche
-Rolle hat und wie Releases freigegeben werden, steht in [CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Der Antrag
-bei der SignPath Foundation läuft noch. Die Datenschutzerklärung findest du in [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
+Releases sind noch nicht signiert: Die SignPath Foundation hat unseren Antrag vorerst abgelehnt, weil Setupwise noch
+zu wenig bekannt ist. Was später signiert wird, wer welche Rolle hat und wie Releases freigegeben werden, steht in
+[CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Die Datenschutzerklärung findest du in [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
 
 ## Häufige Fragen
 
