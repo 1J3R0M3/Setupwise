@@ -6,15 +6,18 @@ eigenen Server.
 Eine Internetverbindung wird nur genutzt für:
 
   * Programme installieren, aktualisieren und suchen - über winget (Teil von
-    Windows), nur wenn du es auslöst.
+    Windows), nur wenn du es auslöst. Schaltest du "Über neue Updates
+    benachrichtigen" ein, fragt Setupwise winget im gewählten Abstand auch
+    im Hintergrund nach Updates (standardmäßig aus).
 
   * Programm-Icons - Setupwise lädt Startseite und Icon eines Programms von
     der Website des jeweiligen Herstellers. Dabei wird deine IP-Adresse an
     diese Website übertragen.
     Abschalten: Einstellungen > Datenschutz > Programm-Icons laden
 
-  * Update-Prüfung - beim Start fragt Setupwise bei GitHub (api.github.com)
-    nach einer neueren Version. Dabei wird deine IP-Adresse an GitHub
+  * Update-Prüfung - beim Start (und mit Update-Benachrichtigungen auch im
+    gewählten Abstand) fragt Setupwise bei GitHub (api.github.com) nach einer
+    neueren Version. Dabei wird deine IP-Adresse an GitHub
     übertragen.
     Abschalten: Einstellungen > Datenschutz > Nach Setupwise-Updates suchen
 

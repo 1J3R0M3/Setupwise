@@ -6,6 +6,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:Setupwise.App.ViewModels"
              xmlns:loc="clr-namespace:Setupwise.App.Localization"
+             xmlns:controls="clr-namespace:Setupwise.App.Views.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
   <UserControl.Resources>
@@ -49,6 +50,10 @@
                      Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
         </DockPanel>
       </Border>
+
+      <!-- Notifications and background (R-24): the same switches as on the first-start card -->
+      <TextBlock Text="{loc:Tr Settings_Background}" Style="{StaticResource SectionHeader}" />
+      <controls:BackgroundOptionsView DataContext="{Binding Background}" />
 
       <!-- Installation (winget options) -->
       <TextBlock Text="{loc:Tr Settings_Installation}" Style="{StaticResource SectionHeader}" />

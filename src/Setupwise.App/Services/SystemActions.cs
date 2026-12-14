@@ -8,6 +8,19 @@ public static class SystemActions
 {
     public static bool IsAdministrator { get; } = CheckAdministrator();
 
+    /// <summary>
+    /// Raised right before Setupwise quits on purpose (restart, "Exit" in the notification area), so closing the
+    /// window really ends the app instead of hiding it in the background (R-24).
+    /// </summary>
+    public static event EventHandler? ExitRequested;
+
+    /// <summary>Ends Setupwise, also when it would otherwise stay in the notification area.</summary>
+    public static void Exit()
+    {
+        ExitRequested?.Invoke(null, EventArgs.Empty);
+        Application.Current.Shutdown();
+    }
+
     public static void Open(Uri uri) => Open(uri.ToString());
 
     public static void Open(string target)
@@ -30,10 +43,11 @@ public static class SystemActions
         if (exe is null) return false;
         try
         {
-            var psi = new ProcessStartInfo(exe) { UseShellExecute = true };
+            // "--restart": the new instance waits until this one has closed (one Setupwise at a time, R-24).
+            var psi = new ProcessStartInfo(exe) { UseShellExecute = true, Arguments = Core.Background.StartupArguments.RestartSwitch };
             if (asAdministrator) psi.Verb = "runas";
             Process.Start(psi)?.Dispose();
-            Application.Current.Shutdown();
+            Exit();
             return true;
         }
         catch (System.ComponentModel.Win32Exception)

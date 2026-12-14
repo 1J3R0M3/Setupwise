@@ -7,6 +7,7 @@ using Setupwise.App.Infrastructure;
 using Setupwise.App.Localization;
 using Setupwise.App.Models;
 using Setupwise.App.Services;
+using Setupwise.Core.Background;
 using Setupwise.Core.Catalog;
 using Setupwise.Core.Packages;
 using Setupwise.Core.Updates;
@@ -136,7 +137,9 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         Updates = new UpdatesViewModel(store, RefreshInstalledAsync);
         Skipped = new IgnoredPackagesViewModel(store, ResetSkippedUpdatesAsync);
         Installed = new InstalledViewModel(store, RefreshInstalledAsync, UninstallAsync);
-        Settings = new SettingsViewModel(settings, icons, (packages as WingetCli)?.ExecutablePath, ShowInfo, ResetSkippedUpdatesAsync);
+        Background = new BackgroundOptionsViewModel(settings, AppPaths.Features.Autostart);
+        BackgroundSetup = new BackgroundSetupViewModel(settings, Background);
+        Settings = new SettingsViewModel(settings, icons, (packages as WingetCli)?.ExecutablePath, ShowInfo, ResetSkippedUpdatesAsync, Background);
 
         _selectionNav = new NavItem(Selection);
         _updatesNav = new NavItem(Updates);
@@ -205,6 +208,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         {
             _settings.TourSeen = true;
             _settings.Save();
+            BackgroundSetup.OpenIfNeeded();
         });
         Home.StartTourCommand = Tour.StartCommand;
         Home.BrowseCommand = new RelayCommand(ShowCategory);
@@ -217,10 +221,26 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         {
             _settings.TourSeen = true;
             _settings.Save();
+            BackgroundSetup.OpenIfNeeded();
         });
         Settings.StartIntroCommand = Intro.OpenCommand;
+        // First start: intro (then tour), then the card "Notifications and background". After an update from a
+        // version without that card it shows once on its own.
         if (!settings.TourSeen) Intro.Open();
+        else BackgroundSetup.OpenIfNeeded();
     }
+
+    /// <summary>Switches for running in the background and notifications (R-24), shared by the card and the settings.</summary>
+    public BackgroundOptionsViewModel Background { get; }
+
+    /// <summary>The one-time card "Notifications and background" (R-24).</summary>
+    public BackgroundSetupViewModel BackgroundSetup { get; }
+
+    /// <summary>Shows Windows notifications; null in the UI test (then nothing is ever notified).</summary>
+    public IAppNotifier? Notifier { get; set; }
+
+    /// <summary>Shows the Updates page (e.g. after a click on an update notification).</summary>
+    public void ShowUpdates() => SelectedNav = _updatesNav;
 
     public TourViewModel Tour { get; }
     public IntroViewModel Intro { get; }
@@ -230,7 +250,8 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
     private void Escape()
     {
         if (Intro.IsOpen) Intro.GetStartedCommand.Execute(null);
-        else Tour.CloseCommand.Execute(null);
+        else if (Tour.IsOpen) Tour.CloseCommand.Execute(null);
+        else BackgroundSetup.DoneCommand.Execute(null);
     }
 
     public UserCategoriesService Categories => _categories;
@@ -579,6 +600,10 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         }
         AppLog.Write($"Finished: {succeeded} succeeded, {failed} failed, {skipped} skipped");
 
+        // Only if the user asked for it, and only when they are not looking at the window anyway (R-24).
+        if (_settings.Background.NotifyRunFinished && Notifier is { IsWindowActive: false } notifier && Info is { } summary)
+            notifier.Show(new AppNotification(summary.Title, summary.Text));
+
         _updatesNav.BadgeCount = _store.Updates.Count;
         _queueCancellation = null;
         IsRunning = false;
@@ -627,7 +652,12 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         if (await Home.ImportFileAsync(path)) SelectedNav = _selectionNav;
     }
 
-    public async Task InitializeAsync()
+    /// <summary>Reads winget's state once; later calls return the same task (a hidden start does it only when needed).</summary>
+    public Task InitializeAsync() => _initialization ??= InitializeCoreAsync();
+
+    private Task? _initialization;
+
+    private async Task InitializeCoreAsync()
     {
         if (_packages is null)
         {
@@ -642,12 +672,80 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             AppLog.Write($"Setupwise {AppPaths.AppVersionText} ({AppPaths.Flavor}, packaged: {PackageInfo.IsPackaged}), winget {Settings.WingetVersion}, admin: {SystemActions.IsAdministrator}");
         }
 
-        await Task.WhenAll(RefreshInstalledAsync(), CheckForAppUpdateAsync());
+        await CheckForUpdatesCoreAsync();
+    }
+
+    /// <summary>
+    /// Asks winget (and GitHub for Setupwise itself) for updates – the background check of R-24. Does nothing while
+    /// a run is going on; reads winget's state first if that has not happened yet.
+    /// </summary>
+    public async Task CheckForUpdatesAsync()
+    {
+        if (_initialization is null)
+        {
+            await InitializeAsync();
+            return;
+        }
+        if (!_initialization.IsCompleted || _packages is null || IsRunning || IsConsoleRunning || IsBusyIndicatorVisible) return;
+        await CheckForUpdatesCoreAsync();
+    }
+
+    private async Task CheckForUpdatesCoreAsync()
+    {
+        var appUpdate = CheckForAppUpdateAsync();
+        var refreshed = await RefreshInstalledCoreAsync();
+        await appUpdate;
+        ReportUpdates(refreshed);
     }
 
     private async Task RefreshInstalledAsync()
     {
-        if (_packages is null) return;
+        if (await RefreshInstalledCoreAsync()) ReportUpdates(appsRefreshed: true);
+    }
+
+    /// <summary>
+    /// After a look for updates: one notification for updates the user does not know yet, if they turned that on and
+    /// the window is not on screen (R-24). What is on screen counts as known, so nothing is ever reported twice.
+    /// </summary>
+    private void ReportUpdates(bool appsRefreshed)
+    {
+        var pending = appsRefreshed && _store.InstalledStateKnown ? _store.Updates.Select(u => u.Id).ToList() : null;
+        var release = _appRelease;
+        var notifier = Notifier;
+        var userSees = notifier is null || notifier.IsWindowVisible;
+        var notify = !userSees && _settings.Background.NotifyUpdates;
+
+        if (notify)
+        {
+            var names = new List<string>();
+            if (release is not null && release.Version.ToString() != _settings.KnownAppVersion) names.Add($"Setupwise {release.Version}");
+            if (pending is not null)
+                names.AddRange(UpdateNotifications.Unseen(pending, _settings.KnownUpdates).Select(id => _store.Find(id)?.Name ?? id));
+            if (names.Count > 0)
+            {
+                var (shown, more) = UpdateNotifications.Shorten(names);
+                var list = string.Join(", ", shown);
+                AppLog.Write($"Notification: {names.Count} new update(s)");
+                notifier!.Show(new AppNotification(
+                    names.Count == 1 ? Loc.T("Notify_Update_Title") : Loc.F("Notify_Updates_Title", names.Count),
+                    more > 0 ? Loc.F("Notify_Updates_More", list, more) : list,
+                    ShowUpdates));
+            }
+        }
+
+        if (userSees || notify)
+        {
+            if (pending is not null) _settings.KnownUpdates = UpdateNotifications.Remember(pending);
+            if (release is not null) _settings.KnownAppVersion = release.Version.ToString();
+        }
+        if (pending is not null) _settings.LastUpdateCheck = DateTimeOffset.Now;
+        _settings.Save();
+    }
+
+    /// <returns>False if winget could not be asked.</returns>
+    private async Task<bool> RefreshInstalledCoreAsync()
+    {
+        if (_packages is null) return false;
         Updates.SetChecking(true);
         Installed.SetChecking(true);
         IsBusyIndicatorVisible = true;
@@ -667,11 +765,13 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             AppLog.Write($"{installed.Count} installed apps, {upgrades.Count} updates available ({upgrades.Count - shown.Count} skipped), {pinned.Count} excluded from updates");
             _icons.Request(_store.Updates);
             OnSelectionChanged();
+            return true;
         }
         catch (Exception ex)
         {
             AppLog.Write($"Reading installed apps failed: {ex}");
             ShowInfo(InfoMessage.Warning(Loc.T("Error_Title"), Loc.F("Winget_Failed", ex.Message)));
+            return false;
         }
         finally
         {
@@ -702,11 +802,15 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         // The Store build is updated by the Store; its own check stays off (R-13).
         if (!AppPaths.Features.CheckForAppUpdates || !_settings.CheckForAppUpdates) return;
         var release = await new AppUpdateChecker(_http, AppPaths.GitHubRepository).FindNewerAsync(AppPaths.AppVersion, _settings.IncludePreReleases);
+        _appRelease = release;
         if (release is null || Info is not null) return;
         var title = Loc.T(release.Version.IsPreRelease ? "AppUpdate_BetaTitle" : "AppUpdate_Title");
         ShowInfo(new InfoMessage(InfoKind.Info, title, Loc.F("AppUpdate_Text", release.Version),
             Loc.T("AppUpdate_Download"), () => SystemActions.Open(release.PageUrl)));
     }
+
+    /// <summary>Newer Setupwise found by the last check, for the update notification.</summary>
+    private AppRelease? _appRelease;
 
     // ---------- Exclude from updates ----------
 

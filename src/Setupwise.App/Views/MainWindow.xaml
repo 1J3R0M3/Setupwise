@@ -7,6 +7,7 @@
                  xmlns:vm="clr-namespace:Setupwise.App.ViewModels"
                  xmlns:views="clr-namespace:Setupwise.App.Views"
                  xmlns:loc="clr-namespace:Setupwise.App.Localization"
+                 xmlns:controls="clr-namespace:Setupwise.App.Views.Controls"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance vm:MainViewModel}"
                  Title="Setupwise" Width="1180" Height="780" MinWidth="900" MinHeight="580"
@@ -283,6 +284,43 @@
             </StackPanel>
           </DockPanel>
         </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- "Notifications and background" (R-24): once after the intro, all off, the user decides -->
+    <Grid Grid.Row="1" DataContext="{Binding BackgroundSetup}"
+          Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+      <Rectangle Fill="Black" Opacity="0.35" />
+      <Border MaxWidth="680" Margin="32" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24"
+              CornerRadius="10" BorderThickness="1"
+              Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+              BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.3" />
+        </Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <StackPanel>
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0" VerticalAlignment="Top"
+                      Background="{DynamicResource AccentFillColorDefaultBrush}">
+                <ui:SymbolIcon Symbol="AlertOn24" FontSize="24" Filled="True"
+                               Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr BackgroundSetup_Title}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Margin="0,6,0,0" Text="{loc:Tr BackgroundSetup_Text}" TextWrapping="Wrap" LineHeight="20"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+              </StackPanel>
+            </DockPanel>
+            <controls:BackgroundOptionsView Margin="0,20,0,0" DataContext="{Binding Options}" />
+            <DockPanel Margin="0,16,0,0">
+              <ui:Button DockPanel.Dock="Right" Appearance="Primary" MinWidth="120" Margin="16,0,0,0"
+                         Content="{loc:Tr BackgroundSetup_Done}" Icon="{ui:SymbolIcon Checkmark24}" Command="{Binding DoneCommand}" />
+              <TextBlock Text="{loc:Tr BackgroundSetup_Hint}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </ScrollViewer>
       </Border>
     </Grid>
 

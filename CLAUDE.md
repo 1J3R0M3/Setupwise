@@ -81,9 +81,11 @@ short, en + de. `"hideInStore": true` hides an app in the Store build (`AppCatal
 
 ## Data on the user's PC
 
-`%APPDATA%\Setupwise\settings.json` (incl. winget `InstallOptions`), `%APPDATA%\Setupwise\categories.json`
-(own categories), `%LOCALAPPDATA%\Setupwise\{Logs,IconCache}`. Network access only for winget, vendor homepages
-(icons, can be disabled) and the GitHub releases API (update check, can be disabled) – keep `PRIVACY.md` in sync.
+`%APPDATA%\Setupwise\settings.json` (incl. winget `InstallOptions` and the R-24 `Background` options),
+`%APPDATA%\Setupwise\categories.json` (own categories), `%LOCALAPPDATA%\Setupwise\{Logs,IconCache}`, and only with
+*Start with Windows* the `Setupwise` value under `HKCU\...\CurrentVersion\Run` (`AutostartService`; tests never touch it). Network access only for winget (also in the background
+with update notifications, off by default), vendor homepages (icons, can be disabled) and the GitHub releases API
+(update check, can be disabled) – keep `PRIVACY.md` in sync.
 
 ## Git and releases
 

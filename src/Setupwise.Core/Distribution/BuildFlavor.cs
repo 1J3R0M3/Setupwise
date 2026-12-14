@@ -21,12 +21,16 @@ public enum BuildFlavor
 /// Windows tweaks (R-19). Off in the Store: they change Windows settings in the registry and need administrator rights;
 /// the Store build does not even contain the tweak list.
 /// </param>
-public sealed record AppFeatures(bool CheckForAppUpdates, bool AutoUpdate, bool SelfElevation, bool Tweaks)
+/// <param name="Autostart">
+/// Start with Windows (R-24) through the "Run" value in HKEY_CURRENT_USER. Off in the Store: registry writes of an MSIX
+/// package are virtualized, so Windows would never see the value; a packaged app needs a startup task in its manifest.
+/// </param>
+public sealed record AppFeatures(bool CheckForAppUpdates, bool AutoUpdate, bool SelfElevation, bool Tweaks, bool Autostart)
 {
     public static AppFeatures For(BuildFlavor flavor) => flavor switch
     {
-        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, Tweaks: false),
-        _ => new AppFeatures(CheckForAppUpdates: true, AutoUpdate: true, SelfElevation: true, Tweaks: true),
+        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, Tweaks: false, Autostart: false),
+        _ => new AppFeatures(CheckForAppUpdates: true, AutoUpdate: true, SelfElevation: true, Tweaks: true, Autostart: true),
     };
 }
 

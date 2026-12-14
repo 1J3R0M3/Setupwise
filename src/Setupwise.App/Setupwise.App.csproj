@@ -35,6 +35,8 @@
     <EmbeddedResource Include="..\..\catalog\catalog.json" Link="catalog.json" LogicalName="Setupwise.catalog.json" />
     <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="Setupwise.Strings.%(Filename).json" />
     <Resource Include="..\..\assets\setupwise-256.png" Link="Assets\setupwise-256.png" />
+    <!-- Notification area icon (R-24): the same .ico as the exe, in the size Windows asks for -->
+    <Resource Include="..\..\assets\setupwise.ico" Link="Assets\setupwise.ico" />
   </ItemGroup>
 
   <!-- Windows tweaks (R-19) only in the installer/zip build: the Store package does not contain them -->

@@ -33,12 +33,14 @@ public class StorePackageTests
         Assert.False(store.AutoUpdate);
         Assert.False(store.SelfElevation);
         Assert.False(store.Tweaks);
+        Assert.False(store.Autostart);
 
         var standard = AppFeatures.For(BuildFlavor.Standard);
         Assert.True(standard.CheckForAppUpdates);
         Assert.True(standard.AutoUpdate);
         Assert.True(standard.SelfElevation);
         Assert.True(standard.Tweaks);
+        Assert.True(standard.Autostart);
     }
 
     [Fact]

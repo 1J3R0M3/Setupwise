@@ -9,6 +9,7 @@ using Setupwise.App.Models;
 using Setupwise.App.Services;
 using Setupwise.App.ViewModels;
 using Setupwise.App.Views;
+using Setupwise.Core.Background;
 using Setupwise.Core.Catalog;
 using Setupwise.Core.Icons;
 using Setupwise.Core.Packages;
@@ -17,9 +18,12 @@ using Setupwise.Core.Winget;
 
 namespace Setupwise.App;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "WPF owns the app's lifetime; the fields are disposed in OnExit.")]
 public partial class App : Application
 {
     private HttpClient? _http;
+    private BackgroundHost? _background;
+    private SingleInstance? _instance;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -28,7 +32,25 @@ public partial class App : Application
 
         try
         {
+            var startup = StartupArguments.Parse(e.Args);
             var settings = AppSettings.Load();
+
+            // Started by Windows although the user turned the background mode off meanwhile: clean up and leave.
+            if (startup.Background && !settings.Background.RunInBackground)
+            {
+                AutostartService.Apply(false);
+                Shutdown();
+                return;
+            }
+
+            // One Setupwise at a time (R-24): a second start brings the running one to the front.
+            _instance = SingleInstance.TryAcquire(waitForPrevious: startup.Restart);
+            if (_instance is null && !startup.Restart && SingleInstance.Forward(e.Args))
+            {
+                Shutdown();
+                return;
+            }
+
             Loc.Instance.Load(settings.Language);
 
             var catalog = LoadCatalog();
@@ -46,10 +68,18 @@ public partial class App : Application
             var window = new MainWindow { DataContext = viewModel };
             MainWindow = window;
             ThemeService.Apply(window, settings.Theme);
-            window.Show();
 
-            if (e.Args.FirstOrDefault(a => a.EndsWith(SelectionFile.Extension, StringComparison.OrdinalIgnoreCase)) is { } file)
-                await viewModel.OpenSelectionFileAsync(file);
+            _background = new BackgroundHost(window, viewModel, settings);
+            viewModel.Notifier = _background;
+            _instance?.Listen(async args =>
+            {
+                _background.BringToFront();
+                if (StartupArguments.Parse(args).SelectionFile is { } forwarded) await viewModel.OpenSelectionFileAsync(forwarded);
+            });
+            _background.Start(hidden: startup.Background);
+            if (startup.Background) return; // winget is asked later: at the first background check or when the window opens
+
+            if (startup.SelectionFile is { } file) await viewModel.OpenSelectionFileAsync(file);
 
             await viewModel.InitializeAsync();
         }
@@ -63,6 +93,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _background?.Dispose();
+        _instance?.Dispose();
         _http?.Dispose();
         base.OnExit(e);
     }

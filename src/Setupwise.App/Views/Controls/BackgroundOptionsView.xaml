@@ -1,0 +1,62 @@
+<UserControl x:Class="Setupwise.App.Views.Controls.BackgroundOptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Setupwise.App.ViewModels"
+             xmlns:loc="clr-namespace:Setupwise.App.Localization"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:BackgroundOptionsViewModel}">
+  <!-- The switches of R-24, shared by the first-start card and the settings page -->
+  <UserControl.Resources>
+    <Style x:Key="OptionRow" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+  </UserControl.Resources>
+
+  <StackPanel>
+    <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon WindowArrowUp24}">
+      <ui:CardControl.Header>
+        <StackPanel>
+          <TextBlock Text="{loc:Tr Settings_RunInBackground}" />
+          <TextBlock Text="{loc:Tr Settings_RunInBackgroundDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ui:CardControl.Header>
+      <ui:ToggleSwitch IsChecked="{Binding RunInBackground}" />
+    </ui:CardControl>
+    <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon Power24}" IsEnabled="{Binding RunInBackground}"
+                    Visibility="{Binding ShowAutostart, Converter={StaticResource BoolToVisibility}}">
+      <ui:CardControl.Header>
+        <StackPanel>
+          <TextBlock Text="{loc:Tr Settings_Autostart}" />
+          <TextBlock Text="{loc:Tr Settings_AutostartDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ui:CardControl.Header>
+      <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+    </ui:CardControl>
+    <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon ArrowSync24}">
+      <ui:CardControl.Header>
+        <StackPanel>
+          <TextBlock Text="{loc:Tr Settings_NotifyUpdates}" />
+          <TextBlock Text="{loc:Tr Settings_NotifyUpdatesDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ui:CardControl.Header>
+      <StackPanel Orientation="Horizontal">
+        <ComboBox Width="170" Margin="0,0,12,0" ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding SelectedInterval}"
+                  DisplayMemberPath="Label" IsEnabled="{Binding NotifyUpdates}" />
+        <ui:ToggleSwitch IsChecked="{Binding NotifyUpdates}" />
+      </StackPanel>
+    </ui:CardControl>
+    <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon AlertOn24}">
+      <ui:CardControl.Header>
+        <StackPanel>
+          <TextBlock Text="{loc:Tr Settings_NotifyRunFinished}" />
+          <TextBlock Text="{loc:Tr Settings_NotifyRunFinishedDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ui:CardControl.Header>
+      <ui:ToggleSwitch IsChecked="{Binding NotifyRunFinished}" />
+    </ui:CardControl>
+  </StackPanel>
+</UserControl>

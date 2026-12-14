@@ -32,6 +32,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | done (1.1.0) |
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | done (1.1.0) |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (1.1.0) |
+| R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | built, needs a test on Windows |
 
 ---
 
@@ -403,3 +404,41 @@ the installer/zip build (`IntroFeatures.For(AppFeatures)` in Core, with tests). 
 *Get started* and Esc close the intro and mark the tour as seen. *Settings → Advanced → Intro and tour* has
 *Watch intro* next to *Take the tour*. The UI test saves the intro in its final state (`*-zi-intro.png`); how the
 animation feels needs a look on Windows.
+
+## R-24 Notifications and running in the background
+
+**Wanted (maintainer):** Setupwise keeps running in the background when the window closes and tells the user about
+things, above all about available updates. The user must be pointed to these options at the first setup and decide
+everything themselves – no notification about every little thing.
+
+**Decided:** everything is **off** until the user turns it on (no recommended preset). Starting with Windows is an
+option of its own, off as well, only in the installer/zip build. Users who update from 1.1.x see the setup card once.
+
+**Built:**
+- *Keep running in the background:* closing the window hides it; Setupwise stays as an icon in the notification area
+  (click: open; right-click: *Open Setupwise*, *Show updates*, *Quit Setupwise*). The first time a one-off
+  notification says where it went. Quitting during a run asks first.
+- *Start with Windows* (installer/zip only, needs the background mode): the `Setupwise` value under
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` with `--background`. The app writes it, repairs it when a
+  portable copy moved, and removes only a value that starts itself; the uninstaller removes it too. A hidden start waits
+  two minutes after sign-in before asking winget. The Store build has no autostart: registry writes of an MSIX package
+  are virtualized; it would need a `windows.startupTask` in the manifest (possible later).
+- *Notify me about new updates* (every 4 hours, daily – the default – or weekly): while the window is not on screen,
+  Setupwise asks winget (and GitHub for itself, if that check is on) at the interval and shows **one** notification
+  for apps the user does not know yet: "3 updates available – Firefox, 7-Zip, VLC". Updates shown in the open window
+  count as known, an app stays known while its update is pending (also when a newer version appears), skipped and
+  ignored apps never show up, errors never notify. Clicking opens the *Updates* page.
+- *Notify me when installs are done:* the result of a run, only when the window is not in front.
+- The card *Notifications – your choice* comes after the intro (or the tour), with all switches off; *Done* or Esc
+  close it for good. *Settings → Notifications and background* has the same switches (`BackgroundOptionsView`).
+- One Setupwise per user and installation folder: a second start hands its command line (e.g. a `.setupwise` file)
+  to the running one through a named pipe and exits; *Restart* passes `--restart` and waits for the old instance.
+- Notifications are Windows balloon notifications of the icon (`Shell_NotifyIcon`, no WinForms), shown by Windows as
+  normal notifications; they follow the user's notification settings and *Do not disturb*, and are held back during
+  fullscreen apps (`NIIF_RESPECT_QUIET_TIME`).
+- Logic in Core with tests (`BackgroundOptions`, `BackgroundSchedule`, `UpdateNotifications`, `StartupArguments`,
+  `Autostart`, `IcoFile`); the UI test covers the card, the settings and the notification rules with a fake notifier.
+
+**Needs a test on Windows:** icon, menu and notifications on Windows 10 and 11 (light/dark), start with Windows, an
+update of the installed app while it waits in the notification area (the installer closes it via the Restart
+Manager), and the Store build.
