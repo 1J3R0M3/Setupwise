@@ -111,8 +111,14 @@ Prefer no installer? The **portable zip** on the same page runs from any folder.
 It is preinstalled on current Windows versions; if it is missing, Setupwise tells you where to get it.
 
 > [!NOTE]
-> Setupwise releases are not code-signed, so Windows SmartScreen may warn you the first time.
+> Setupwise releases up to 1.1.0 are not code-signed, so Windows SmartScreen may warn you the first time.
 > Choose *More info → Run anyway*. You can check the download against `SHA256SUMS.txt` on the release page.
+
+### Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+What is signed, team roles and approval: [CODE_SIGNING.md](CODE_SIGNING.md). The application with SignPath Foundation
+is in progress. Privacy: [PRIVACY.md](PRIVACY.md).
 
 ## FAQ
 

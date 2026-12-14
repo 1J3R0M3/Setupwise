@@ -23,7 +23,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-12 | [Optional Chocolatey support](#r-12-optional-chocolatey-support) | L | open |
 | R-13 | [Microsoft Store package](#r-13-microsoft-store-package) | L | step 1 done (MSIX build), Store submission open |
 | R-14 | [Optional auto-updater](#r-14-optional-auto-updater) | M | open |
-| R-15 | [Code signing](#r-15-code-signing) | – | decision needed |
+| R-15 | [Code signing](#r-15-code-signing) | M | in progress: SignPath Foundation, application open |
 | R-16 | [License: GPL or MIT](#r-16-license-gpl-or-mit) | – | decision needed |
 | R-17 | [Release policy](#r-17-release-policy) | – | proposal below |
 | R-18 | [Catalog based on WinUtil](#r-18-catalog-based-on-winutil) | M | done (1.0.0) |
@@ -219,10 +219,18 @@ manifest's installer. Effort M.
 
 ## R-15 Code signing
 
-**Wanted:** solve signing somehow. SignPath was already rejected and is not an option.
+**Wanted:** solve signing somehow, without cost.
+
+**Decision (December 2026):** apply to **SignPath Foundation** after all (it was set aside in September 2026). Free for
+OSS, the certificate is issued to "SignPath Foundation", so no real name is published. Conditions
+([signpath.org/terms](https://signpath.org/terms)): OSI license, no proprietary components, already released,
+documented, code signing policy with team roles ([CODE_SIGNING.md](../CODE_SIGNING.md)), privacy policy, MFA for
+GitHub and SignPath, manual approval of every signing request, verifiable builds from GitHub Actions. SignPath may
+decline a project without giving reasons; it asks for "a certain verifiable reputation".
 
 | Option | Cost | What it gives | Catch |
 |---|---|---|---|
+| **SignPath Foundation** (chosen) | free | Signed exe and installer from CI; certificate in the foundation's name | Needs acceptance; manual approval per release; SmartScreen reputation still has to build up. |
 | **Microsoft Store (MSIX)** | free | Microsoft signs the package, no SmartScreen warning, Store updates | Only for the Store package (R-13); installer/zip on GitHub stay unsigned. Publisher in the certificate is a Store id, not a personal name. |
 | **Certum Open Source Code Signing** (cloud/SimplySign) | from about €49 for the first year | Signed installer and exe for GitHub downloads; builds SmartScreen reputation | Identity check as a private person; the **real name is part of the certificate** and visible to everyone. Key lives in Certum's cloud (signing via SimplySign, hard to automate in CI). Since Feb 2026 certificates last at most 459 days. |
 | **Azure Artifact Signing** (formerly Trusted Signing) | about $10/month | Cheap, CI-friendly, Microsoft-issued certificate | Individuals only in the USA and Canada; in the EU only organisations. Not available to a private developer in Germany today. |
@@ -232,9 +240,8 @@ manifest's installer. Effort M.
 
 There is no legitimate shortcut around SmartScreen; warnings only go away with a trusted signature and reputation.
 
-**Recommendation:** Store MSIX (R-13) + winget-pkgs. Both are free, keep the real name out of the certificate (which
-fits the project rule of not publishing it) and cover the normal-user audience. Certum only if signed GitHub
-downloads become important *and* publishing the real name is acceptable.
+**Plan:** SignPath Foundation for the GitHub downloads, plus Store MSIX (R-13) and winget-pkgs. If SignPath declines:
+Store + winget-pkgs stay the free route; Certum only if publishing the real name becomes acceptable.
 
 ## R-16 License: GPL or MIT
 

@@ -114,9 +114,16 @@ Lieber ohne Installation? Die **portable ZIP** von derselben Seite läuft aus je
 Er ist auf aktuellen Windows-Versionen vorinstalliert; fehlt er, zeigt Setupwise dir, wo du ihn bekommst.
 
 > [!NOTE]
-> Die Releases von Setupwise sind nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen.
-> Dann *Weitere Informationen → Trotzdem ausführen* wählen. Den Download kannst du mit `SHA256SUMS.txt` von der
-> Release-Seite prüfen.
+> Die Releases von Setupwise bis einschließlich 1.1.0 sind nicht signiert, deshalb kann Windows SmartScreen beim
+> ersten Start warnen. Dann *Weitere Informationen → Trotzdem ausführen* wählen. Den Download kannst du mit
+> `SHA256SUMS.txt` von der Release-Seite prüfen.
+
+### Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Kostenlose Code-Signierung durch SignPath.io, Zertifikat von der SignPath Foundation. Was signiert wird, Rollen und
+Freigabe: [CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Der Antrag bei der SignPath Foundation läuft.
+Datenschutz: [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
 
 ## Häufige Fragen
 
