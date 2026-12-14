@@ -78,4 +78,21 @@ Release files (installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) o
 1. Update `VersionPrefix` in `Directory.Build.props` and the `CHANGELOG.md`, commit to `main`.
 2. `git tag -a v<version> -m "Setupwise <version>" && git push origin v<version>` (betas: `v<version>-beta.N`).
 3. The *Release* workflow builds, tests and publishes installer, portable zip and checksums.
+   With code signing set up, it waits twice for your approval in SignPath (program files, then the installer;
+   up to two hours each – after a timeout, re-run the job).
 4. Fixes for an older release go to a `release/X.Y.x` branch created from its tag.
+
+### Code signing (SignPath)
+
+See [CODE_SIGNING.md](CODE_SIGNING.md) for the policy. The release workflow signs only when the repository has:
+
+| Name | Kind | Value |
+|---|---|---|
+| `SIGNPATH_ORGANIZATION_ID` | variable | organization id from SignPath |
+| `SIGNPATH_API_TOKEN` | secret | API token of a SignPath user with submitter rights for the project |
+| `SIGNPATH_PROJECT_SLUG` | variable, optional | project slug, default `Setupwise` |
+| `SIGNPATH_SIGNING_POLICY_SLUG` | variable, optional | signing policy slug, default `release-signing` |
+
+In SignPath, the project needs the trusted build system *GitHub.com* and two artifact configurations with the slugs
+`app` and `installer`; their content is kept in [`.signpath/artifact-configurations`](.signpath/artifact-configurations)
+(SignPath does not read it from the repository, so paste changes there).

@@ -13,7 +13,8 @@ GitHub Actions:
 - the installer `Setupwise-<version>-Setup-x64.exe`
 
 The portable zip contains the same signed program files. Third-party files shipped with Setupwise (the .NET runtime
-and libraries) keep the signatures of their publishers. Every release is approved manually by an approver before it
+and libraries) keep the signatures of their publishers. The uninstaller that Inno Setup creates during installation
+(`unins000.exe`) is not signed. Every release is approved manually by an approver before it
 is signed.
 
 The Microsoft Store version is signed by Microsoft, not by SignPath.

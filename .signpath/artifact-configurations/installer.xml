@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installer" (slug: installer), used by .github/workflows/release.yml.
+     Signs the Inno Setup installer, which is built from the already signed program files.
+     SignPath reads this from the project settings, not from the repository: paste it there and keep both in sync. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file-set product-name="Setupwise">
+      <include path="Setupwise-*-Setup-x64.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>
