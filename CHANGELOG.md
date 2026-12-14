@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Notifications and background** (R-24), all off until you turn them on: keep Setupwise running in the notification
+  area when the window closes, start it hidden with Windows (installer/zip build), one quiet notification for updates
+  you do not know yet (every 4 hours, daily or weekly), and a notification when installs finish while you do something
+  else. A card after the intro – and once after updating – lets you choose; *Settings → Notifications and background*
+  has the same switches.
+- Starting Setupwise again while it runs brings the open window to the front (also for double-clicked `.setupwise`
+  files) instead of opening a second one.
+
 ### Fixed
 - Setupwise no longer crashes on start when *Light* or *Dark* is chosen under *Settings → Theme* ("You cannot unwatch
   a window that is not yet loaded"). Only *System* started.

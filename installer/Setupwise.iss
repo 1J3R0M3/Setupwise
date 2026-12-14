@@ -86,6 +86,8 @@ Root: HKA; Subkey: "Software\Classes\.setupwise"; ValueType: string; ValueName: 
 Root: HKA; Subkey: "Software\Classes\Setupwise.Selection"; ValueType: string; ValueName: ""; ValueData: "{cm:SelectionFileType}"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Setupwise.Selection\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Setupwise.Selection\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: associate
+; "Start with Windows" (R-24) is written by the app itself; the uninstaller only removes it (ValueType none creates nothing)
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Setupwise"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

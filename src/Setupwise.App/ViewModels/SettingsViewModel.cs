@@ -22,8 +22,10 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly Func<Task> _resetSkippedUpdates;
     private bool _loading = true;
 
-    public SettingsViewModel(AppSettings settings, IconLoader icons, string? wingetPath, Action<InfoMessage> notify, Func<Task> resetSkippedUpdates)
+    public SettingsViewModel(AppSettings settings, IconLoader icons, string? wingetPath, Action<InfoMessage> notify, Func<Task> resetSkippedUpdates,
+        BackgroundOptionsViewModel background)
     {
+        Background = background;
         _settings = settings;
         _icons = icons;
         _wingetPath = wingetPath;
@@ -77,6 +79,9 @@ public sealed partial class SettingsViewModel : PageViewModel
         IgnoreLocalArchiveMalwareScan = o.IgnoreLocalArchiveMalwareScan;
         _loading = false;
     }
+
+    /// <summary>Running in the background and notifications (R-24); the same switches as on the first-start card.</summary>
+    public BackgroundOptionsViewModel Background { get; }
 
     // ---------- Installation (winget options) ----------
 

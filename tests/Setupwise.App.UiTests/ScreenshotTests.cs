@@ -13,6 +13,7 @@ using Setupwise.App.Models;
 using Setupwise.App.Services;
 using Setupwise.App.ViewModels;
 using Setupwise.App.Views;
+using Setupwise.Core.Background;
 using Setupwise.Core.Catalog;
 using Setupwise.Core.Icons;
 using Setupwise.Core.Packages;
@@ -113,7 +114,8 @@ public class ScreenshotTests
         ApplicationThemeManager.Apply(theme, WindowBackdropType.None, true); // like ThemeService
 
         using var http = new HttpClient();
-        var settings = new AppSettings { LoadIcons = false, CheckForAppUpdates = false, TourSeen = true }; // tour: own screenshots below
+        // Tour and the card "Notifications and background": own screenshots below.
+        var settings = new AppSettings { LoadIcons = false, CheckForAppUpdates = false, TourSeen = true, BackgroundSetupDone = true };
         var store = new PackageStore();
         var packages = new FakePackageManager();
         var icons = new IconLoader(new IconService(http, Path.Combine(Path.GetTempPath(), "setupwise-ui-icons")), packages, store) { Enabled = false };
@@ -221,6 +223,60 @@ public class ScreenshotTests
         vm.EscapeCommand.Execute(null); // Esc now leaves the tour
         Assert.False(vm.Tour.IsOpen);
 
+        // Notifications and background (R-24): after the intro of a first start comes the card, with everything off …
+        settings.BackgroundSetupDone = false;
+        vm.Intro.Open();
+        vm.Intro.GetStartedCommand.Execute(null);
+        Assert.True(vm.BackgroundSetup.IsOpen);
+        Assert.Equal(BackgroundOptions.Off, settings.Background);
+        Pump();
+        Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zb-background-setup", full: false);
+        // … its switches are the ones of the settings page and are saved right away …
+        Assert.Same(vm.Background, vm.Settings.Background);
+        vm.Background.RunInBackground = true;
+        vm.Background.StartWithWindows = true;
+        vm.Background.NotifyUpdates = true;
+        vm.Background.SelectedInterval = vm.Background.IntervalOptions.First(o => o.Value == UpdateCheckInterval.Weekly);
+        Assert.Equal(new BackgroundOptions { RunInBackground = true, StartWithWindows = true, NotifyUpdates = true, UpdateInterval = UpdateCheckInterval.Weekly },
+            settings.Background);
+        vm.Background.RunInBackground = false; // no start with Windows without the background mode
+        Assert.False(vm.Background.StartWithWindows);
+        Assert.False(settings.Background.StartWithWindows);
+        // … and Esc closes it for good.
+        vm.EscapeCommand.Execute(null);
+        Assert.False(vm.BackgroundSetup.IsOpen);
+        Assert.True(settings.BackgroundSetupDone);
+        vm.BackgroundSetup.OpenIfNeeded();
+        Assert.False(vm.BackgroundSetup.IsOpen);
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == vm.Settings);
+        Pump();
+        Save(window, $"{language}-{theme.ToString().ToLowerInvariant()}-zb-background-settings", full: true);
+
+        // Update notifications: only while the window is not on screen, and every app only once.
+        var notifier = new FakeNotifier();
+        vm.Notifier = notifier;
+        vm.Background.NotifyUpdates = false;
+        settings.KnownUpdates = [];
+        Wait(vm.CheckForUpdatesAsync());
+        Assert.Empty(notifier.Shown); // turned off
+        vm.Background.NotifyUpdates = true;
+        notifier.Visible = true;
+        Wait(vm.CheckForUpdatesAsync());
+        Assert.Empty(notifier.Shown); // the user sees the list anyway: those updates count as known
+        Assert.Equal(store.Updates.Count, settings.KnownUpdates.Count);
+        settings.KnownUpdates = [];
+        notifier.Visible = false;
+        Wait(vm.CheckForUpdatesAsync());
+        var notification = Assert.Single(notifier.Shown);
+        Assert.Equal(store.Updates.Count == 1 ? Loc.T("Notify_Update_Title") : Loc.F("Notify_Updates_Title", store.Updates.Count), notification.Title);
+        Assert.Contains(store.Updates[0].Name, notification.Text, StringComparison.Ordinal);
+        Wait(vm.CheckForUpdatesAsync());
+        Assert.Single(notifier.Shown); // nothing new: quiet
+        notification.Clicked?.Invoke();
+        Assert.Same(vm.Updates, vm.CurrentPage);
+        Assert.NotNull(settings.LastUpdateCheck);
+        vm.Background.NotifyUpdates = false;
+
         // Installed apps (R-21): filter, then uninstall one (the confirmation is answered with yes).
         vm.Confirm = (_, _, _) => Task.FromResult(true);
         vm.SelectedNav = vm.NavItems.First(n => n.Page == vm.Installed);
@@ -237,6 +293,19 @@ public class ScreenshotTests
         Wait(vm.ReinstallAsync(vlc, clean: true));
         Assert.True(vlc.IsInstalled);
         Assert.Contains(vlc, vm.Installed.Items);
+
+        // "Installs are done" only when asked for and when the window is not in front (R-24).
+        var shownBefore = notifier.Shown.Count;
+        Wait(vm.RepairAsync(vlc));
+        Assert.Equal(shownBefore, notifier.Shown.Count);
+        vm.Background.NotifyRunFinished = true;
+        notifier.Active = true;
+        Wait(vm.RepairAsync(vlc));
+        Assert.Equal(shownBefore, notifier.Shown.Count);
+        notifier.Active = false;
+        Wait(vm.RepairAsync(vlc));
+        Assert.Equal(shownBefore + 1, notifier.Shown.Count);
+        vm.Background.NotifyRunFinished = false;
 
         window.Close();
     }
@@ -310,6 +379,17 @@ public class ScreenshotTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Setupwise.slnx"))) dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("Repository root (Setupwise.slnx) not found.");
+    }
+
+    /// <summary>Records notifications instead of showing them.</summary>
+    private sealed class FakeNotifier : IAppNotifier
+    {
+        public bool Visible { get; set; }
+        public bool Active { get; set; }
+        public List<AppNotification> Shown { get; } = [];
+        public bool IsWindowVisible => Visible || Active;
+        public bool IsWindowActive => Active;
+        public void Show(AppNotification notification) => Shown.Add(notification);
     }
 
     private sealed class CollectingListener : TraceListener

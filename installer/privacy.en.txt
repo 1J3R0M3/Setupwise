@@ -5,14 +5,17 @@ Setupwise has no telemetry, no analytics, no account and no servers of its own.
 It connects to the internet only for:
 
   * Installing, updating and searching apps - through winget (part of
-    Windows), only when you ask for it.
+    Windows), only when you ask for it. If you turn on "Notify me about new
+    updates", Setupwise also asks winget for updates in the background at the
+    interval you chose (off by default).
 
   * App icons - Setupwise loads the homepage and icon of each app from the
     vendor's own website. This transfers your IP address to that website.
     Turn off: Settings > Privacy > Load app icons
 
-  * Update check - at startup Setupwise asks GitHub (api.github.com) whether
-    a newer version exists. This transfers your IP address to GitHub.
+  * Update check - at startup (and, with update notifications, at the interval
+    you chose) Setupwise asks GitHub (api.github.com) whether a newer version
+    exists. This transfers your IP address to GitHub.
     Turn off: Settings > Privacy > Check for Setupwise updates
 
 Settings, logs and cached icons stay on your PC
