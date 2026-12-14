@@ -17,7 +17,10 @@ public static class ThemeService
         }
         else
         {
-            SystemThemeWatcher.UnWatch(window);
+            // WPF-UI throws in UnWatch for a window that is not loaded yet, which is the case at startup
+            // (App.OnStartup applies the saved theme before window.Show()). Such a window was never watched:
+            // Watch is only called by an earlier Apply, and at startup Apply runs once.
+            if (window.IsLoaded) SystemThemeWatcher.UnWatch(window);
             ApplicationThemeManager.Apply(
                 setting == ThemeSetting.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light,
                 WindowBackdropType.Mica,

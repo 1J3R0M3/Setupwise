@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Setupwise no longer crashes on start when *Light* or *Dark* is chosen under *Settings → Theme* ("You cannot unwatch
+  a window that is not yet loaded"). Only *System* started.
+
 ## [1.1.0] - 2026-12-09
 
 Manage your installed apps (uninstall, reinstall, repair), an animated intro on the first start and a log that no

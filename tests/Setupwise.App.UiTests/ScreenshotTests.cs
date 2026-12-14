@@ -67,6 +67,7 @@ public class ScreenshotTests
             Source = new Uri("pack://application:,,,/Setupwise;component/Styles/Controls.xaml", UriKind.Absolute),
         });
 
+        CheckThemeSwitching();
         RenderRun(app, "de", ApplicationTheme.Light);
         RenderRun(app, "en", ApplicationTheme.Dark);
 
@@ -74,6 +75,35 @@ public class ScreenshotTests
         File.WriteAllLines(Path.Combine(OutputDirectory, "binding-errors.txt"), errors);
         if (errors.Count > 0)
             throw new InvalidOperationException($"{errors.Count} binding error(s), see binding-errors.txt:\n{string.Join('\n', errors.Take(5))}");
+    }
+
+    /// <summary>
+    /// The saved theme is applied before the main window is shown (App.OnStartup). A fixed theme there once crashed
+    /// every start ("You cannot unwatch a window that is not yet loaded"); switching at runtime must work both ways.
+    /// </summary>
+    private static void CheckThemeSwitching()
+    {
+        var window = new FluentWindow { Width = 200, Height = 100, ShowInTaskbar = false };
+        ThemeService.Apply(window, ThemeSetting.Light); // like App.OnStartup: not loaded yet
+        ThemeService.Apply(window, ThemeSetting.Dark);
+        window.Show();
+        Pump();
+        Assert.True(window.IsLoaded);
+        ThemeService.Apply(window, ThemeSetting.System);
+        ThemeService.Apply(window, ThemeSetting.Light);
+        ThemeService.Apply(window, ThemeSetting.Dark);
+        ThemeService.Apply(window, ThemeSetting.System);
+        ThemeService.Apply(window, ThemeSetting.Light); // ends unwatched
+        Assert.Equal(ApplicationTheme.Light, ApplicationThemeManager.GetAppTheme());
+        window.Close();
+
+        var systemFirst = new FluentWindow { Width = 200, Height = 100, ShowInTaskbar = false };
+        ThemeService.Apply(systemFirst, ThemeSetting.System); // the default start
+        systemFirst.Show();
+        Pump();
+        ThemeService.Apply(systemFirst, ThemeSetting.Dark);
+        Assert.Equal(ApplicationTheme.Dark, ApplicationThemeManager.GetAppTheme());
+        systemFirst.Close();
     }
 
     private static void RenderRun(Application app, string language, ApplicationTheme theme)
