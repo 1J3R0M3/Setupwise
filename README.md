@@ -162,9 +162,19 @@ Yes. Every tweak has an *Undo*, and Setupwise can create a Windows restore point
 
 ## Contributing
 
-Help is welcome, especially new apps for the catalog and translations. You don't need to know C# for either.
-If you found a bug or an app is missing, [open an issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose).
-More on that in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues as described in [SECURITY.md](SECURITY.md).
+Setupwise is made by one person, with a lot of help from an AI coding assistant (Claude Code). It's a spare-time
+project, so replies can take a few days.
+
+Any help is welcome:
+
+- Report a bug or something that is unclear: [open an issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose).
+- Suggest an app for the catalog, or add it yourself. You only edit one JSON file.
+- Translate Setupwise into your language. You don't need to know C#.
+- Fix a bug or build a feature. Issues labelled
+  [good first issue](https://github.com/1J3R0M3/Setupwise/labels/good%20first%20issue) are a good start.
+
+How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues as described in
+[SECURITY.md](SECURITY.md).
 
 ## License and credits
 

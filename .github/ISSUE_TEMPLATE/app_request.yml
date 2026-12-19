@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Even faster: add it yourself with a pull request – see [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#1-add-an-app-to-the-catalog).
+        Thanks for the suggestion. The rules for the catalog are in [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#1-add-an-app-to-the-catalog).
+        You can also add the app yourself with a pull request: it is one entry in a JSON file.
   - type: input
     id: name
     attributes:
@@ -16,7 +17,7 @@ body:
     id: id
     attributes:
       label: winget id
-      description: Find it with `winget search <name>`
+      description: Find it with `winget search <name>` and check it with `winget show --id <id> --exact`.
       placeholder: "Vendor.App"
     validations:
       required: true
@@ -24,11 +25,42 @@ body:
     id: category
     attributes:
       label: Category
-      options: [Browsers, Communication, Office & PDF, Media, Gaming, Development, Utilities, New category]
+      options:
+        - Browsers
+        - Communication
+        - Development
+        - Documents
+        - Games
+        - Microsoft tools
+        - Multimedia
+        - Pro tools
+        - Self-hosted
+        - Utilities
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: cost
+    attributes:
+      label: Cost
+      description: Paid apps can be added too. Setupwise marks them as paid.
+      options:
+        - Free
+        - Free, with paid extras
+        - Paid, with a free trial
+        - Paid
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
       label: Why should it be in the catalog?
-      description: Who needs it on a new PC?
+      description: Who would want it on a new PC?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The winget package is published by the app's own vendor.
+        - label: I searched the catalog and the open issues, and this app is not there yet.
+        - label: I am the developer of this app.

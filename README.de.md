@@ -168,10 +168,19 @@ Ja. Jeder Tweak lässt sich rückgängig machen, und Setupwise kann vorher einen
 
 ## Mitmachen
 
-Hilfe ist willkommen, vor allem neue Programme für den Katalog und Übersetzungen. Für beides brauchst du keine
-C#-Kenntnisse. Wenn du einen Fehler gefunden hast oder ein Programm fehlt, leg einfach ein
-[Issue](https://github.com/1J3R0M3/Setupwise/issues/new/choose) an. Mehr dazu steht in [CONTRIBUTING.md](CONTRIBUTING.md)
-(auf Englisch). Sicherheitslücken bitte so melden, wie es in [SECURITY.md](SECURITY.md) beschrieben ist.
+Setupwise wird von einer Person gebaut, mit viel Hilfe von einem KI-Programmierassistenten (Claude Code). Es ist ein
+Freizeitprojekt, Antworten können also ein paar Tage dauern.
+
+Jede Hilfe ist willkommen:
+
+- Einen Fehler oder etwas Unklares melden: [Issue anlegen](https://github.com/1J3R0M3/Setupwise/issues/new/choose).
+- Ein Programm für den Katalog vorschlagen oder selbst eintragen. Dafür änderst du nur eine JSON-Datei.
+- Setupwise in deine Sprache übersetzen. C#-Kenntnisse brauchst du dafür nicht.
+- Einen Fehler beheben oder eine Funktion bauen. Issues mit dem Label
+  [good first issue](https://github.com/1J3R0M3/Setupwise/labels/good%20first%20issue) sind ein guter Einstieg.
+
+Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch). Sicherheitslücken bitte so melden, wie es
+in [SECURITY.md](SECURITY.md) beschrieben ist.
 
 ## Lizenz und Dank
 

@@ -1,10 +1,28 @@
 # Contributing to Setupwise
 
-Thanks for helping! This guide covers the three most common contributions.
+Thanks for helping. Any kind of help is welcome: bug reports, ideas, apps for the catalog, translations and code.
+This guide covers the most common contributions.
+
+## About this project
+
+Setupwise has one maintainer. Most of the code is written together with Claude Code, an AI coding assistant. The
+maintainer decides what goes in, tests changes on Windows and is responsible for the result. The tests and CI checks
+are there partly to catch the mistakes an AI makes.
+
+What to expect:
+
+- Setupwise is a spare-time project, so replies can take a few days. If nothing happens within a week, leave a
+  comment.
+- Small pull requests are reviewed faster than big ones. For a larger change, open an issue first so we can agree on
+  the approach.
+- On your first pull request, CI starts only after the maintainer approves the run. That is a GitHub default for new
+  contributors.
+- You may use AI tools too. Please read and test what you submit, and mention in the pull request that you used AI.
 
 ## 1. Add an app to the catalog
 
-No C# needed – you only edit [`catalog/catalog.json`](catalog/catalog.json).
+No C# needed: you only edit [`catalog/catalog.json`](catalog/catalog.json). If you would rather not open a pull
+request, [suggest the app in an issue](https://github.com/1J3R0M3/Setupwise/issues/new?template=app_request.yml).
 
 1. Find the winget id: `winget search <name>` and confirm with `winget show --id <Id> --exact`.
 2. Add an entry to `apps`:
@@ -16,12 +34,23 @@ No C# needed – you only edit [`catalog/catalog.json`](catalog/catalog.json).
 4. Add `"hideInStore": true` if the app should not appear in the Microsoft Store build (tools that change Windows
    itself, or unofficial clients for other vendors' services).
 
-**What belongs in the catalog?** The categories and their apps follow [WinUtil](https://github.com/ChrisTitusTech/winutil)
-by Chris Titus Tech (MIT, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)): well-known apps from the official
-vendor, plus power-user tools in *Pro tools*, *Microsoft tools* and *Self-hosted*. No trial-ware traps, no adware.
-If WinUtil lists an app in another category, use the same category.
+**What belongs in the catalog?** An app fits when:
+
+- it is in the official winget source, published by its own vendor,
+- many people would want it on a new PC, or it is a well-known tool in its field,
+- its installer does not add anything you did not ask for (no adware, no bundled extras).
+
+Paid apps are welcome too, also ones that only offer a trial. Setupwise marks them as paid, so nobody is surprised
+later. Suggestions from an app's own developer are welcome and are judged the same way. Apps that are not in the
+catalog can still be installed through the search in Setupwise.
+
+The categories and their apps follow [WinUtil](https://github.com/ChrisTitusTech/winutil) by Chris Titus Tech (MIT,
+see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)), plus power-user tools in *Pro tools*, *Microsoft tools* and
+*Self-hosted*. If WinUtil lists an app in another category, use the same category.
 
 CI checks automatically that the JSON is valid, every category and profile reference exists, and the id exists in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs).
+The same id check also runs every week. If an id disappears (vendors rename packages now and then), it opens an issue
+labelled `good first issue`.
 
 ## 2. Translate Setupwise
 
@@ -63,15 +92,26 @@ Release files (installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) o
 | `installer/Setupwise.iss` | Inno Setup script. |
 | `legacy/` | The original PowerShell version (no longer developed). |
 
+### Your pull request
+
+1. Fork the repository and create a branch, for example `fix/search-crash`.
+2. Make the change, run `dotnet build Setupwise.slnx` and the tests.
+3. Open a pull request and say what you changed and how you tested it.
+4. CI builds and tests everything and attaches a test installer (`Setupwise-ci-N`). The maintainer tries it on
+   Windows before merging.
+
 ### Guidelines
 
 - Warnings are errors; keep the build clean.
 - Logic goes into `Setupwise.Core` with tests; the app stays thin.
 - Code and comments in English; every UI text goes through `Loc` (no hard-coded strings in XAML).
+- UI texts are plain and short: say what happens, no slogans, no dashes as sentence connectors.
 - Keep pull requests focused and describe what you tested.
-- Code changes go through a branch (`feature/<topic>`, `fix/<topic>`) and a pull request; the CI run attaches a
-  test installer (`Setupwise-ci-N`) that is tested on Windows before merging. Docs and typo fixes may go directly
-  to `main`.
+
+## Maintainers
+
+- The maintainer's own code changes go through a branch (`feature/<topic>`, `fix/<topic>`) and a pull request, like
+  everyone else's. Docs and typo fixes may go directly to `main`.
 
 ## Releases (maintainers)
 
@@ -79,7 +119,7 @@ Release files (installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) o
 2. `git tag -a v<version> -m "Setupwise <version>" && git push origin v<version>` (betas: `v<version>-beta.N`).
 3. The *Release* workflow builds, tests and publishes installer, portable zip and checksums.
    With code signing set up, it waits twice for your approval in SignPath (program files, then the installer;
-   up to two hours each – after a timeout, re-run the job).
+   up to two hours each; after a timeout, re-run the job).
 4. Fixes for an older release go to a `release/X.Y.x` branch created from its tag.
 
 ### Code signing (SignPath)

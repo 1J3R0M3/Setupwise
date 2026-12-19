@@ -1,0 +1,62 @@
+# Weekly check that every catalog id still exists in microsoft/winget-pkgs.
+# Vendors rename packages now and then; this finds it without anyone running the check by hand.
+# If ids are missing, it opens one issue (or updates the open one) labelled "catalog" and "good first issue".
+name: Catalog check
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Catalog ids exist in winget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check package ids against microsoft/winget-pkgs
+        id: check
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          pwsh -NoProfile -File scripts/Test-CatalogIds.ps1 > check.log 2>&1
+          status=$?
+          cat check.log
+          grep -oP 'MISSING\s+\K\S+' check.log > missing.txt
+          if [ -s missing.txt ]; then
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          elif [ $status -ne 0 ]; then
+            echo "The check failed for another reason (see the log above)."
+            exit $status
+          fi
+
+      - name: Open or update the issue
+        if: steps.check.outputs.missing == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: "Catalog: package ids not found in winget"
+        run: |
+          {
+            echo "The weekly check could not find these package ids in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs):"
+            echo
+            sed 's/^/- `/; s/$/`/' missing.txt
+            echo
+            echo "Usually the vendor renamed the package. To fix it, search for the new id with \`winget search <name>\`"
+            echo "and update \`catalog/catalog.json\`, or remove the app if it is gone. See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md)."
+            echo
+            echo "_Opened by the [catalog check](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})._"
+          } > body.md
+          number=$(gh issue list --state open --label catalog --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --label catalog --label "good first issue" --body-file body.md
+          fi
