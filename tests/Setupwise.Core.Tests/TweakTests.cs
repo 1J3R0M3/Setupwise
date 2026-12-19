@@ -3,7 +3,7 @@ using Setupwise.Core.Tweaks;
 
 namespace Setupwise.Core.Tests;
 
-/// <summary>Windows tweaks for the installer/zip build (R-19).</summary>
+/// <summary>Windows tweaks (R-19) and their Windows Settings pages for the Store build (R-25).</summary>
 public class TweakTests
 {
     private static TweakCatalog Shipped()
@@ -110,5 +110,91 @@ public class TweakTests
     {
         string? Read(string path, string name) => name == "Count" ? count : text;
         Assert.Equal(expected, TweakStates.Evaluate(Sample(), Read));
+    }
+
+    [Fact]
+    public void Every_settings_link_is_an_ms_settings_page()
+    {
+        var withPage = Shipped().Tweaks.Where(t => t.SettingsUri is not null).ToList();
+
+        Assert.NotEmpty(withPage);
+        Assert.All(withPage, t =>
+        {
+            Assert.StartsWith("ms-settings:", t.SettingsUri, StringComparison.Ordinal);
+            Assert.True(SettingsLinks.IsAllowed(t.SettingsUri), t.Id);
+            Assert.False(t.FullVersionOnly, t.Id);
+        });
+    }
+
+    [Fact]
+    public void Tweaks_without_a_settings_page_are_full_version_only_in_the_Store()
+    {
+        var catalog = Shipped();
+        var fullOnly = catalog.Tweaks.Where(t => t.FullVersionOnly).Select(t => t.Id).ToList();
+
+        Assert.All(catalog.Tweaks.Where(t => t.SettingsUri is null), t => Assert.True(t.FullVersionOnly, t.Id));
+        Assert.All(catalog.Tweaks.Where(t => t.SettingsWindows11Only), t => Assert.NotNull(t.SettingsUri));
+        // Machine-wide switches that Windows Settings does not offer (checked against Microsoft's list, docs/store.md).
+        Assert.Contains("long-paths", fullOnly);
+        Assert.Contains("detailed-bsod", fullOnly);
+        Assert.Contains("verbose-logon", fullOnly);
+    }
+
+    [Theory]
+    [InlineData("ms-settings:taskbar")]
+    [InlineData("ms-settings:privacy-activityhistory")]
+    [InlineData("ms-settings:easeofaccess-keyboard")]
+    public void Settings_pages_are_started_through_the_shell_and_nothing_else(string uri)
+    {
+        var start = SettingsLinks.StartInfoFor(uri);
+
+        Assert.NotNull(start);
+        Assert.Equal(uri, start.FileName);
+        Assert.True(start.UseShellExecute);
+        Assert.Empty(start.Arguments);
+        Assert.Empty(start.WorkingDirectory);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("ms-settings:")]
+    [InlineData("ms-settings:-taskbar")]
+    [InlineData("MS-SETTINGS:taskbar")]
+    [InlineData("ms-settings:taskbar\n")]
+    [InlineData("ms-settings:taskbar?x=1")]
+    [InlineData("ms-settings:../cmd")]
+    [InlineData("ms-settings:taskbar & calc")]
+    [InlineData("https://example.com")]
+    [InlineData("file:///C:/Windows/System32/cmd.exe")]
+    [InlineData(@"C:\Windows\System32\cmd.exe")]
+    [InlineData("cmd.exe")]
+    [InlineData("ms-settings-other:taskbar")]
+    [InlineData(" ms-settings:taskbar")]
+    public void Anything_else_is_never_started(string? uri)
+    {
+        Assert.False(SettingsLinks.IsAllowed(uri));
+        Assert.Null(SettingsLinks.StartInfoFor(uri));
+    }
+
+    [Fact]
+    public void Validation_rejects_other_links()
+    {
+        var catalog = TweakLoader.Load("""
+            {
+              "categories": [ { "id": "c", "name": { "en": "C" } } ],
+              "tweaks": [
+                { "id": "a", "category": "c", "name": { "en": "A" }, "settingsUri": "https://example.com",
+                  "registry": [ { "path": "HKCU\\X", "name": "V", "type": "DWord", "apply": "1", "undo": "0" } ] },
+                { "id": "b", "category": "c", "name": { "en": "B" }, "settingsWindows11Only": true,
+                  "registry": [ { "path": "HKCU\\X", "name": "W", "type": "DWord", "apply": "1", "undo": "0" } ] }
+              ]
+            }
+            """);
+
+        var errors = TweakLoader.Validate(catalog);
+
+        Assert.Contains(errors, e => e.Contains("'a'", StringComparison.Ordinal) && e.Contains("ms-settings", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("'b'", StringComparison.Ordinal) && e.Contains("settingsWindows11Only", StringComparison.Ordinal));
     }
 }

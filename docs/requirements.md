@@ -27,12 +27,13 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-16 | [License: GPL or MIT](#r-16-license-gpl-or-mit) | – | decision needed |
 | R-17 | [Release policy](#r-17-release-policy) | – | proposal below |
 | R-18 | [Catalog based on WinUtil](#r-18-catalog-based-on-winutil) | M | done (1.0.0) |
-| R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks |
+| R-19 | [Windows tweaks (installer build only)](#r-19-windows-tweaks-installer-build-only) | L | step 1 done (1.0.0): registry tweaks; Store build: see R-25 |
 | R-20 | [Usability pass](#r-20-usability-pass) | M | done (1.0.0) |
 | R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | done (1.1.0) |
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | done (1.1.0) |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (1.1.0) |
 | R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | built, needs a test on Windows |
+| R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | built, needs a test on Windows |
 
 ---
 
@@ -324,8 +325,9 @@ security features (Defender, SmartScreen, UAC, Windows Update) stay out or need 
 input) – registry values only, each with its undo value; nothing that weakens security, nothing that removes Windows
 parts. Logic in `Setupwise.Core/Tweaks` (loader + validation, state from the registry, PowerShell script that sets
 every value on its own and logs it, optional restore point, Explorer restart). Page *Windows tweaks* only in the
-Standard flavour (`AppFeatures.Tweaks`); `tweaks.json` is only embedded into that build, so the Store package does
-not contain the tweak list. Deviation from the proposal: no separate project – the engine is small, pure code in
+Standard flavour (then `AppFeatures.Tweaks`); `tweaks.json` was only embedded into that build, so the Store package does
+not contain the tweak list. *Changed by R-25:* the Store build now shows the page with the state of each tweak and
+links to Windows Settings, but still applies nothing. Deviation from the proposal: no separate project – the engine is small, pure code in
 Core; what matters for the Store is that no tweak data and no page ship there. One UAC prompt per run (none if only
 HKCU values change). Known limit: when a standard user elevates with a different admin account, HKCU values land in
 that account (same as WinUtil).
@@ -442,3 +444,30 @@ option of its own, off as well, only in the installer/zip build. Users who updat
 **Needs a test on Windows:** icon, menu and notifications on Windows 10 and 11 (light/dark), start with Windows, an
 update of the installed app while it waits in the notification area (the installer closes it via the Restart
 Manager), and the Store build.
+
+## R-25 Windows tweaks in the Store build ("Tweaks light")
+
+**Wanted (maintainer):** offer the tweaks of R-19 in the Microsoft Store version too, ideally all of them.
+
+**Research (December 2026, details and sources in [`docs/store.md`](store.md#windows-tweaks-in-the-store-r-25-research)):**
+all of them only work as a **Win32 (EXE) Store submission** – that is how UniGetUI, PowerToys and tweak apps like
+Ashampoo WinOptimizer are in the Store. That needs an installer signed with a CA certificate (policy 10.2.9), so it
+waits for R-15. An MSIX cannot apply HKLM tweaks without `allowElevation` (partners and enterprises only), and its HKCU
+writes may be virtualized; turning that off needs `unvirtualizedResources` (meant for games). **Decided:** "Tweaks
+light" now, plus a test whether HKCU writes from the package reach Windows (branch `feature/r25-store-hkcu-test`, not
+merged).
+
+**Built:**
+- `AppFeatures.Tweaks` split into `TweaksPage` (both builds) and `TweaksApply` (installer/zip only); `tweaks.json` is
+  embedded into both builds.
+- Store build: the page shows every tweak with its state (read from the registry as before), but no *Apply*, *Undo*
+  or restore point, no tour step and no intro card. Each tweak has *Open in Windows Settings*, which opens its
+  `settingsUri` from `tweaks.json` (12 of 19, each URI checked against Microsoft's list; two are Windows 11 only and
+  say so); the other 7 say "one click in the full version". A hint at the top names the free full version –
+  **without a link**, because policy 10.1.5 only allows acquiring own products through the Store.
+- `SettingsLinks` (Core) starts only `ms-settings:` URIs with a plain page name, through the shell and without
+  arguments; anything else fails the validation of `tweaks.json` and is never started. Tests cover the shipped links,
+  the full-version-only tweaks and a list of URIs that must be refused.
+
+**Needs a test on Windows:** every link opens the page with the right switch on Windows 10 and 11, and the state is
+right in the registered MSIX layout (`Add-AppxPackage -Register`, see `docs/store.md`).

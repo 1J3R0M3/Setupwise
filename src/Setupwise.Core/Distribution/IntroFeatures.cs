@@ -15,7 +15,7 @@ public enum IntroFeature
     /// <summary>Updates of installed apps; the Microsoft Store updates Setupwise itself.</summary>
     UpdatesStore,
 
-    /// <summary>Windows tweaks (installer/zip build only).</summary>
+    /// <summary>Windows tweaks with one click (installer/zip build only; the Store only links to Windows Settings).</summary>
     Tweaks,
 }
 
@@ -31,7 +31,7 @@ public static class IntroFeatures
             IntroFeature.InstallAll,
             features.CheckForAppUpdates ? IntroFeature.Updates : IntroFeature.UpdatesStore,
         };
-        if (features.Tweaks) list.Add(IntroFeature.Tweaks);
+        if (features.TweaksApply) list.Add(IntroFeature.Tweaks);
         return list;
     }
 }

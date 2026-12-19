@@ -29,6 +29,7 @@ Auch danach nützlich:
 • Programme von Updates ausnehmen oder eine einzelne Version überspringen.
 • Deine Auswahl als Datei speichern und auf dem nächsten PC wieder laden.
 • Eigene Kategorien anlegen.
+• Windows-Tweaks im Blick: Setupwise zeigt, ob Einstellungen wie Dateiendungen, dunkler Modus oder Aktivitätsverlauf aktiv sind, und öffnet die passende Seite in den Windows-Einstellungen.
 
 Für Neugierige: Installationsoptionen wie stille Installation, nur für mich oder für alle Benutzer, Architektur und Sprache des Installers; eine Konsole für eigene winget-Befehle und ein ausführliches Protokoll.
 
@@ -55,6 +56,7 @@ Updates für alle installierten Programme anzeigen und auf einmal installieren
 Programme von Updates ausnehmen oder eine Version überspringen
 Auswahl als Datei speichern und auf dem nächsten PC laden
 Eigene Kategorien anlegen
+Windows-Tweaks: Zustand sehen und die passende Seite der Windows-Einstellungen öffnen
 Installationsoptionen: still, nur für mich oder für alle Benutzer, Architektur, Sprache
 Kostenlos und quelloffen, ohne Werbung, ohne Konto, ohne Telemetrie
 ```
@@ -122,6 +124,7 @@ Useful afterwards, too:
 • Exclude apps from updates or skip a single version.
 • Save your selection to a file and load it on your next PC.
 • Create your own categories.
+• Windows tweaks at a glance: Setupwise shows whether settings such as file extensions, dark mode or activity history are on, and opens the matching page in Windows Settings.
 
 For the curious: install options such as silent install, just for me or for all users, architecture and installer language; a console for your own winget commands and a detailed log.
 
@@ -148,6 +151,7 @@ See updates for all installed apps and install them at once
 Exclude apps from updates or skip a version
 Save your selection to a file and load it on your next PC
 Create your own categories
+Windows tweaks: see their state and open the matching page in Windows Settings
 Install options: silent, just for me or all users, architecture, language
 Free and open source, no ads, no account, no telemetry
 ```

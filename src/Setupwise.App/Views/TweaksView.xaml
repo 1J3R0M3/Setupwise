@@ -8,6 +8,79 @@
              xmlns:loc="clr-namespace:Setupwise.App.Localization"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance vm:TweaksViewModel}">
+  <UserControl.Resources>
+    <DataTemplate x:Key="TweakSelectTemplate" DataType="{x:Type vm:TweakItemViewModel}">
+      <CheckBox Style="{StaticResource PackageCard}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,0,4">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" Margin="0,1,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+          </StackPanel>
+          <ui:SymbolIcon Grid.Column="1" Margin="16,0,0,0" Symbol="ShieldKeyhole20" FontSize="16" VerticalAlignment="Center"
+                         ToolTip="{loc:Tr Tweaks_NeedsAdmin}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                         Visibility="{Binding NeedsAdministrator, Converter={StaticResource BoolToVisibility}}" />
+          <Border x:Name="StatePill" Grid.Column="2" Margin="12,0,0,0" Style="{StaticResource Pill}" VerticalAlignment="Center">
+            <TextBlock x:Name="StateText" Text="{Binding StateText}" FontSize="12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+          </Border>
+        </Grid>
+      </CheckBox>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsOn}" Value="True">
+          <Setter TargetName="StatePill" Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+          <Setter TargetName="StateText" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Store build (R-25): no ticking; open the Windows Settings page or point to the full version -->
+    <DataTemplate x:Key="TweakStoreTemplate" DataType="{x:Type vm:TweakItemViewModel}">
+      <Border Margin="0,0,0,4" Padding="16,10" CornerRadius="6" BorderThickness="1"
+              Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+              BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" Margin="0,1,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{loc:Tr Tweaks_Windows11Only}" FontSize="12" Margin="0,2,0,0"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                       Visibility="{Binding ShowsWindows11Hint, Converter={StaticResource BoolToVisibility}}" />
+          </StackPanel>
+          <Border x:Name="StatePill" Grid.Column="1" Margin="16,0,0,0" Style="{StaticResource Pill}" VerticalAlignment="Center">
+            <TextBlock x:Name="StateText" Text="{Binding StateText}" FontSize="12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+          </Border>
+          <Grid Grid.Column="2" Margin="12,0,0,0" Width="300" VerticalAlignment="Center">
+            <ui:Button HorizontalAlignment="Stretch" Content="{loc:Tr Tweaks_OpenSettings}" Icon="{ui:SymbolIcon Open24}"
+                       Command="{Binding OpenSettingsCommand}" ToolTip="{Binding Tweak.SettingsUri}"
+                       Visibility="{Binding ShowsSettingsLink, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{loc:Tr Tweaks_FullVersionOnly}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                       VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Visibility="{Binding ShowsFullVersionHint, Converter={StaticResource BoolToVisibility}}" />
+          </Grid>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsOn}" Value="True">
+          <Setter TargetName="StatePill" Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+          <Setter TargetName="StateText" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
   <Grid Margin="32,24,32,12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -24,7 +97,8 @@
     <!-- What tweaks do, and the safety net -->
     <Border Grid.Row="1" Margin="0,0,0,12" Padding="16,12" CornerRadius="6" BorderThickness="1"
             Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
-            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+            Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}">
       <DockPanel>
         <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning24" Filled="True" FontSize="20" Margin="0,0,14,0" VerticalAlignment="Top"
                        Foreground="{DynamicResource SystemFillColorCautionBrush}" />
@@ -35,13 +109,32 @@
       </DockPanel>
     </Border>
 
+    <!-- Store build (R-25): what the page does there, and where the one-click version is (no link: Store policy 10.1.5) -->
+    <Border Grid.Row="1" Margin="0,0,0,12" Padding="16,12" CornerRadius="6" BorderThickness="1"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+            Visibility="{Binding IsStoreView, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel>
+        <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info24" FontSize="20" Margin="0,0,14,0" VerticalAlignment="Top"
+                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        <StackPanel>
+          <TextBlock Text="{loc:Tr Tweaks_IntroStore}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+          <TextBlock Margin="0,6,0,0" Text="{loc:Tr Tweaks_FullVersionBanner}" TextWrapping="Wrap" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <DockPanel Grid.Row="2" Margin="0,0,0,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <ui:Button Content="{loc:Tr Tweaks_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshStatesCommand}" />
-        <ui:Button Margin="8,0,0,0" Content="{loc:Tr Tweaks_Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding UndoCommand}" />
-        <ui:Button Margin="8,0,0,0" Appearance="Primary" Content="{loc:Tr Tweaks_Apply}" Icon="{ui:SymbolIcon Checkmark24}" Command="{Binding ApplyCommand}" />
+        <ui:Button Margin="8,0,0,0" Content="{loc:Tr Tweaks_Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding UndoCommand}"
+                   Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}" />
+        <ui:Button Margin="8,0,0,0" Appearance="Primary" Content="{loc:Tr Tweaks_Apply}" Icon="{ui:SymbolIcon Checkmark24}" Command="{Binding ApplyCommand}"
+                   Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}" />
       </StackPanel>
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                  Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}">
         <ui:ProgressRing Width="16" Height="16" Margin="0,0,8,0" IsIndeterminate="True"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
         <TextBlock Text="{Binding SelectionText}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
@@ -60,37 +153,16 @@
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
               </StackPanel>
               <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="{x:Type vm:TweakItemViewModel}">
-                    <CheckBox Style="{StaticResource PackageCard}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,0,4">
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" />
-                          <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" Margin="0,1,0,0"
-                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <ui:SymbolIcon Grid.Column="1" Margin="16,0,0,0" Symbol="ShieldKeyhole20" FontSize="16" VerticalAlignment="Center"
-                                       ToolTip="{loc:Tr Tweaks_NeedsAdmin}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                       Visibility="{Binding NeedsAdministrator, Converter={StaticResource BoolToVisibility}}" />
-                        <Border x:Name="StatePill" Grid.Column="2" Margin="12,0,0,0" Style="{StaticResource Pill}" VerticalAlignment="Center">
-                          <TextBlock x:Name="StateText" Text="{Binding StateText}" FontSize="12"
-                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        </Border>
-                      </Grid>
-                    </CheckBox>
-                    <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding IsOn}" Value="True">
-                        <Setter TargetName="StatePill" Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
-                        <Setter TargetName="StateText" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                <ItemsControl.Style>
+                  <Style TargetType="ItemsControl">
+                    <Setter Property="ItemTemplate" Value="{StaticResource TweakSelectTemplate}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding DataContext.IsStoreView, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                        <Setter Property="ItemTemplate" Value="{StaticResource TweakStoreTemplate}" />
                       </DataTrigger>
-                    </DataTemplate.Triggers>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
+                    </Style.Triggers>
+                  </Style>
+                </ItemsControl.Style>
               </ItemsControl>
             </StackPanel>
           </DataTemplate>

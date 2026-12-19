@@ -18,7 +18,7 @@ metadata and read by `AppPaths.Flavor`; `AppFeatures` (in `Setupwise.Core/Distri
 | Auto-updater (R-14, not built yet) | planned | **off** (`AppFeatures.AutoUpdate`) |
 | *Restart as administrator* | yes | **hidden**, see [Elevation](#run-as-administrator-runas) |
 | *Unlock security options* (elevated `winget settings --enable`) | yes | **hidden**, same reason; installers that need admin rights still show their own UAC prompt |
-| Windows tweaks (R-19) | page *Windows tweaks* | **not included**: `tweaks.json` is not embedded, the page does not exist (`AppFeatures.Tweaks`) |
+| Windows tweaks (R-19, R-25) | page *Windows tweaks*: apply, undo, restore point | **state only** (`AppFeatures.TweaksApply` off): each tweak opens its Windows Settings page (`settingsUri` in `tweaks.json`), tweaks without one say "one click in the full version"; a hint at the top names the full version, **without a link** (policy 10.1.5, see [Windows tweaks in the Store](#windows-tweaks-in-the-store-r-25-research)). No tour step, no intro card |
 | App catalog | all apps | without apps marked `"hideInStore": true` in `catalog.json` (tools that change Windows itself or replace other vendors' clients, e.g. MSEdgeRedirect, OFGB); `AppCatalog.For(flavor)` |
 | `.setupwise` file association | registry, by Inno Setup | package manifest (`uap3:FileTypeAssociation`) |
 | Settings, categories, logs, icon cache | `%APPDATA%` / `%LOCALAPPDATA%` | same paths, but redirected by Windows, see [AppData](#appdata-redirection) |
@@ -247,8 +247,34 @@ user changes the setting there. Launching Settings is the documented, supported 
 first look at the official URI list: `ms-settings:colors`, `taskbar`, `privacy-general`, `privacy-feedback`,
 `privacy-activityhistory`, `privacy-location`, `developers`, `easeofaccess-keyboard`, `mousetouchpad`,
 `search-permissions` exist; each tweak's page (and Windows 10/11 differences) still has to be checked one by one.
-Likely without a Settings page: `consumer-features`, `device-companion-apps`, `numlock`, `long-paths`,
-`detailed-bsod`, `verbose-logon`.
+Built as **R-25** (chosen 2026-12-19). The links in `catalog/tweaks.json`:
+
+| Tweak | `settingsUri` | Page in Microsoft's list | Note |
+|---|---|---|---|
+| `telemetry` | `ms-settings:privacy-feedback` | Privacy → Feedback & diagnostics | diagnostic data and tailored experiences; the advertising ID is on `privacy-general` |
+| `activity-history` | `ms-settings:privacy-activityhistory` | Privacy → Activity history | |
+| `location` | `ms-settings:privacy-location` | Privacy → Location | |
+| `dark-mode` | `ms-settings:colors` | Personalization → Colors | |
+| `file-extensions` | `ms-settings:developers` | Update and security → For developers | *File Explorer* section; on Windows 10: **test on Windows** |
+| `hidden-files` | `ms-settings:developers` | Update and security → For developers | as above |
+| `taskbar-left` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10 has no centred taskbar) |
+| `taskbar-search` | `ms-settings:taskbar` | Personalization → Taskbar | |
+| `task-view` | `ms-settings:taskbar` | Personalization → Taskbar | |
+| `end-task` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only** |
+| `sticky-keys` | `ms-settings:easeofaccess-keyboard` | Ease of access → Keyboard | shortcut for Sticky Keys |
+| `mouse-acceleration` | `ms-settings:mousetouchpad` | Devices → Mouse & touchpad | *Enhance pointer precision*, on older versions behind *Additional mouse settings*: **test on Windows** |
+
+No Settings page (shown with "one click in the full version"): `consumer-features`, `device-companion-apps`
+(policies), `bing-search` (Windows Settings has no switch for web results in Search; `search-permissions` only covers
+cloud content search), `numlock`, `long-paths`, `detailed-bsod`, `verbose-logon`.
+
+Microsoft's list names the URIs and says that *"the availability of some settings pages varies by Windows version and
+SKU"*; it does not say which switch is on which page. That each link shows the right switch on Windows 10 and 11 is
+**not documented – test on Windows**. Only `ms-settings:` URIs with a plain page name are started
+(`SettingsLinks`, through the shell, no arguments); anything else in `tweaks.json` fails validation and is never
+started. The state is still read from the registry (`TweakRunner.ReadRegistry`); reading from inside the package is
+not virtualized for values the package never wrote, but **whether the state is right in the registered MSIX layout
+needs a test on Windows**.
 
 #### Store policies
 
@@ -328,6 +354,8 @@ installer version on the PC):
 - Opening a `.setupwise` file (path with a space) starts the packaged Setupwise with the quoted path as argument.
 
 **Still open:**
+- Windows tweaks (R-25): every *Open in Windows Settings* button opens the page with the right switch (Windows 10 and
+  11), and the state shown in the registered layout matches the PC.
 - Real winget installs and updates from the packaged app.
 - *Open log folder* (should open the `LocalCache` folder above), the imported selection on the page *Your selection*.
 - Whether `runas` works from the package (only relevant if self-elevation should come back).

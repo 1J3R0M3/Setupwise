@@ -17,20 +17,24 @@ public enum BuildFlavor
 /// Start Setupwise or helper commands with "Run as administrator". Off in the Store: an MSIX package needs the
 /// restricted capability <c>allowElevation</c> for that, and the Store only grants it under strict criteria.
 /// </param>
-/// <param name="Tweaks">
-/// Windows tweaks (R-19). Off in the Store: they change Windows settings in the registry and need administrator rights;
-/// the Store build does not even contain the tweak list.
+/// <param name="TweaksPage">
+/// The page *Windows tweaks* with the state of every tweak (R-19). On in both builds; in the Store it only shows the
+/// state and opens the matching Windows Settings page (R-25).
+/// </param>
+/// <param name="TweaksApply">
+/// Apply and undo tweaks, with a restore point (R-19). Off in the Store: the tweaks write the registry, partly as
+/// administrator; registry writes of an MSIX package are virtualized and the Store build does not elevate.
 /// </param>
 /// <param name="Autostart">
 /// Start with Windows (R-24) through the "Run" value in HKEY_CURRENT_USER. Off in the Store: registry writes of an MSIX
 /// package are virtualized, so Windows would never see the value; a packaged app needs a startup task in its manifest.
 /// </param>
-public sealed record AppFeatures(bool CheckForAppUpdates, bool AutoUpdate, bool SelfElevation, bool Tweaks, bool Autostart)
+public sealed record AppFeatures(bool CheckForAppUpdates, bool AutoUpdate, bool SelfElevation, bool TweaksPage, bool TweaksApply, bool Autostart)
 {
     public static AppFeatures For(BuildFlavor flavor) => flavor switch
     {
-        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, Tweaks: false, Autostart: false),
-        _ => new AppFeatures(CheckForAppUpdates: true, AutoUpdate: true, SelfElevation: true, Tweaks: true, Autostart: true),
+        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, TweaksPage: true, TweaksApply: false, Autostart: false),
+        _ => new AppFeatures(CheckForAppUpdates: true, AutoUpdate: true, SelfElevation: true, TweaksPage: true, TweaksApply: true, Autostart: true),
     };
 }
 

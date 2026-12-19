@@ -1,5 +1,8 @@
 {
-  // Windows tweaks for the installer/zip build of Setupwise (R-19). Not part of the Microsoft Store build.
+  // Windows tweaks of Setupwise (R-19). The installer/zip build applies them; the Microsoft Store build only shows their
+  // state and opens "settingsUri", the Windows Settings page where the user changes the setting (R-25). Each URI is
+  // from Microsoft's list (docs/store.md); "settingsWindows11Only": the setting is only on that page in Windows 11.
+  // Tweaks without "settingsUri" are shown in the Store with "one click in the full version".
   // Registry values only, each with the value that undoes it ("undo": null = delete the value again).
   // Taken from WinUtil by Chris Titus Tech (https://github.com/ChrisTitusTech/winutil, config/tweaks.json,
   // commit b521c90) – MIT license, see the header of catalog.json and THIRD-PARTY-NOTICES.md. Texts are our own.
@@ -17,6 +20,7 @@
       "id": "telemetry",
       "category": "privacy",
       "source": "WPFTweaksTelemetry",
+      "settingsUri": "ms-settings:privacy-feedback",
       "name": {
         "en": "Turn off telemetry",
         "de": "Telemetrie abschalten"
@@ -116,6 +120,7 @@
       "id": "activity-history",
       "category": "privacy",
       "source": "WPFTweaksActivity",
+      "settingsUri": "ms-settings:privacy-activityhistory",
       "name": {
         "en": "Turn off activity history",
         "de": "Aktivitätsverlauf abschalten"
@@ -152,6 +157,7 @@
       "id": "location",
       "category": "privacy",
       "source": "WPFTweaksLocation",
+      "settingsUri": "ms-settings:privacy-location",
       "name": {
         "en": "Turn off location tracking",
         "de": "Standortermittlung abschalten"
@@ -254,6 +260,7 @@
       "id": "dark-mode",
       "category": "appearance",
       "source": "WPFToggleDarkMode",
+      "settingsUri": "ms-settings:colors",
       "name": {
         "en": "Dark mode",
         "de": "Dunkler Modus"
@@ -283,6 +290,7 @@
       "id": "file-extensions",
       "category": "appearance",
       "source": "WPFToggleShowExt",
+      "settingsUri": "ms-settings:developers",
       "name": {
         "en": "Show file extensions",
         "de": "Dateiendungen anzeigen"
@@ -306,6 +314,7 @@
       "id": "hidden-files",
       "category": "appearance",
       "source": "WPFToggleHiddenFiles",
+      "settingsUri": "ms-settings:developers",
       "name": {
         "en": "Show hidden files",
         "de": "Versteckte Dateien anzeigen"
@@ -329,6 +338,8 @@
       "id": "taskbar-left",
       "category": "appearance",
       "source": "WPFToggleTaskbarAlignment",
+      "settingsUri": "ms-settings:taskbar",
+      "settingsWindows11Only": true,
       "name": {
         "en": "Taskbar icons on the left",
         "de": "Taskleiste linksbündig"
@@ -352,6 +363,7 @@
       "id": "taskbar-search",
       "category": "appearance",
       "source": "WPFToggleTaskbarSearch",
+      "settingsUri": "ms-settings:taskbar",
       "name": {
         "en": "Hide the search box in the taskbar",
         "de": "Suchfeld in der Taskleiste ausblenden"
@@ -374,6 +386,7 @@
       "id": "task-view",
       "category": "appearance",
       "source": "WPFToggleTaskView",
+      "settingsUri": "ms-settings:taskbar",
       "name": {
         "en": "Hide the Task View button",
         "de": "Taskansicht-Button ausblenden"
@@ -396,6 +409,8 @@
       "id": "end-task",
       "category": "appearance",
       "source": "WPFTweaksEndTaskOnTaskbar",
+      "settingsUri": "ms-settings:developers",
+      "settingsWindows11Only": true,
       "name": {
         "en": "“End task” in the taskbar",
         "de": "„Task beenden“ in der Taskleiste"
@@ -447,6 +462,7 @@
       "id": "sticky-keys",
       "category": "system",
       "source": "WPFToggleStickyKeys",
+      "settingsUri": "ms-settings:easeofaccess-keyboard",
       "name": {
         "en": "No Sticky Keys prompt",
         "de": "Keine Einrastfunktion-Abfrage"
@@ -469,6 +485,7 @@
       "id": "mouse-acceleration",
       "category": "system",
       "source": "WPFToggleMouseAcceleration",
+      "settingsUri": "ms-settings:mousetouchpad",
       "name": {
         "en": "Turn off mouse acceleration",
         "de": "Mausbeschleunigung abschalten"

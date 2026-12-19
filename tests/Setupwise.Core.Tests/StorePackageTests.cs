@@ -32,14 +32,16 @@ public class StorePackageTests
         Assert.False(store.CheckForAppUpdates);
         Assert.False(store.AutoUpdate);
         Assert.False(store.SelfElevation);
-        Assert.False(store.Tweaks);
+        Assert.True(store.TweaksPage); // R-25: state and links to Windows Settings …
+        Assert.False(store.TweaksApply); // … but nothing is applied
         Assert.False(store.Autostart);
 
         var standard = AppFeatures.For(BuildFlavor.Standard);
         Assert.True(standard.CheckForAppUpdates);
         Assert.True(standard.AutoUpdate);
         Assert.True(standard.SelfElevation);
-        Assert.True(standard.Tweaks);
+        Assert.True(standard.TweaksPage);
+        Assert.True(standard.TweaksApply);
         Assert.True(standard.Autostart);
     }
 
