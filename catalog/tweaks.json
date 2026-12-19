@@ -120,7 +120,6 @@
       "id": "activity-history",
       "category": "privacy",
       "source": "WPFTweaksActivity",
-      "settingsUri": "ms-settings:privacy-activityhistory",
       "name": {
         "en": "Turn off activity history",
         "de": "Aktivitätsverlauf abschalten"
@@ -522,6 +521,8 @@
       "id": "long-paths",
       "category": "system",
       "source": "WPFToggleLongPaths",
+      "settingsUri": "ms-settings:developers",
+      "settingsWindows11Only": true,
       "name": {
         "en": "Allow long file paths",
         "de": "Lange Dateipfade erlauben"

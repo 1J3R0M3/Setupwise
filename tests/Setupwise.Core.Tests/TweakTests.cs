@@ -134,15 +134,16 @@ public class TweakTests
 
         Assert.All(catalog.Tweaks.Where(t => t.SettingsUri is null), t => Assert.True(t.FullVersionOnly, t.Id));
         Assert.All(catalog.Tweaks.Where(t => t.SettingsWindows11Only), t => Assert.NotNull(t.SettingsUri));
-        // Machine-wide switches that Windows Settings does not offer (checked against Microsoft's list, docs/store.md).
-        Assert.Contains("long-paths", fullOnly);
+        // Switches that Windows Settings does not offer (checked against Microsoft's list and on Windows 11, docs/store.md).
+        // The activity history page is gone in current Windows 11: its URI only opens the Settings home page.
+        Assert.Contains("activity-history", fullOnly);
         Assert.Contains("detailed-bsod", fullOnly);
         Assert.Contains("verbose-logon", fullOnly);
     }
 
     [Theory]
     [InlineData("ms-settings:taskbar")]
-    [InlineData("ms-settings:privacy-activityhistory")]
+    [InlineData("ms-settings:privacy-feedback")]
     [InlineData("ms-settings:easeofaccess-keyboard")]
     public void Settings_pages_are_started_through_the_shell_and_nothing_else(string uri)
     {

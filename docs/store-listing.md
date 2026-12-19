@@ -29,7 +29,7 @@ Auch danach nützlich:
 • Programme von Updates ausnehmen oder eine einzelne Version überspringen.
 • Deine Auswahl als Datei speichern und auf dem nächsten PC wieder laden.
 • Eigene Kategorien anlegen.
-• Windows-Tweaks im Blick: Setupwise zeigt, ob Einstellungen wie Dateiendungen, dunkler Modus oder Aktivitätsverlauf aktiv sind, und öffnet die passende Seite in den Windows-Einstellungen.
+• Windows-Tweaks im Blick: Setupwise zeigt, ob Einstellungen wie Dateiendungen, dunkler Modus oder Standort aktiv sind, und öffnet die passende Seite in den Windows-Einstellungen.
 
 Für Neugierige: Installationsoptionen wie stille Installation, nur für mich oder für alle Benutzer, Architektur und Sprache des Installers; eine Konsole für eigene winget-Befehle und ein ausführliches Protokoll.
 
@@ -124,7 +124,7 @@ Useful afterwards, too:
 • Exclude apps from updates or skip a single version.
 • Save your selection to a file and load it on your next PC.
 • Create your own categories.
-• Windows tweaks at a glance: Setupwise shows whether settings such as file extensions, dark mode or activity history are on, and opens the matching page in Windows Settings.
+• Windows tweaks at a glance: Setupwise shows whether settings such as file extensions, dark mode or location are on, and opens the matching page in Windows Settings.
 
 For the curious: install options such as silent install, just for me or for all users, architecture and installer language; a console for your own winget commands and a detailed log.
 

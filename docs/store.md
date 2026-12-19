@@ -276,24 +276,31 @@ first look at the official URI list: `ms-settings:colors`, `taskbar`, `privacy-g
 `search-permissions` exist; each tweak's page (and Windows 10/11 differences) still has to be checked one by one.
 Built as **R-25** (chosen 2026-12-19). The links in `catalog/tweaks.json`:
 
-| Tweak | `settingsUri` | Page in Microsoft's list | Note |
-|---|---|---|---|
-| `telemetry` | `ms-settings:privacy-feedback` | Privacy → Feedback & diagnostics | diagnostic data and tailored experiences; the advertising ID is on `privacy-general` |
-| `activity-history` | `ms-settings:privacy-activityhistory` | Privacy → Activity history | |
-| `location` | `ms-settings:privacy-location` | Privacy → Location | |
-| `dark-mode` | `ms-settings:colors` | Personalization → Colors | |
-| `file-extensions` | `ms-settings:developers` | Update and security → For developers | *File Explorer* section; on Windows 10: **test on Windows** |
-| `hidden-files` | `ms-settings:developers` | Update and security → For developers | as above |
-| `taskbar-left` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10 has no centred taskbar) |
-| `taskbar-search` | `ms-settings:taskbar` | Personalization → Taskbar | |
-| `task-view` | `ms-settings:taskbar` | Personalization → Taskbar | |
-| `end-task` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only** |
-| `sticky-keys` | `ms-settings:easeofaccess-keyboard` | Ease of access → Keyboard | shortcut for Sticky Keys |
-| `mouse-acceleration` | `ms-settings:mousetouchpad` | Devices → Mouse & touchpad | *Enhance pointer precision*, on older versions behind *Additional mouse settings*: **test on Windows** |
+| Tweak | `settingsUri` | Page in Microsoft's list | Note | Windows 11 build 26300 (2026-12-19) |
+|---|---|---|---|---|
+| `telemetry` | `ms-settings:privacy-feedback` | Privacy → Feedback & diagnostics | diagnostic data and tailored experiences; the advertising ID is on `privacy-general` | ✅ *Diagnostics & feedback* |
+| `location` | `ms-settings:privacy-location` | Privacy → Location | | ✅ page; but see the note below the table |
+| `dark-mode` | `ms-settings:colors` | Personalization → Colors | | ✅ *Choose your mode* |
+| `file-extensions` | `ms-settings:developers` | Update and security → For developers | *File Explorer* section; on Windows 10: **test on Windows** | ✅ opens *System → Advanced*; the switch is one click further under *File Explorer* |
+| `hidden-files` | `ms-settings:developers` | Update and security → For developers | as above | ✅ as above |
+| `taskbar-left` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10 has no centred taskbar) | ✅ *Taskbar alignment* |
+| `taskbar-search` | `ms-settings:taskbar` | Personalization → Taskbar | | ✅ *Search* |
+| `task-view` | `ms-settings:taskbar` | Personalization → Taskbar | | ⚠️ no switch named *Task view*; probably renamed (German UI: *Aktive Anwendungen*) – not verified |
+| `end-task` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only** | ✅ *End task* on *System → Advanced* |
+| `long-paths` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only**; added after the Windows test | ✅ *Enable long paths* on *System → Advanced*; since which Windows 11 version: not documented |
+| `sticky-keys` | `ms-settings:easeofaccess-keyboard` | Ease of access → Keyboard | shortcut for Sticky Keys | ✅ the shortcut is one click further under *Sticky keys* |
+| `mouse-acceleration` | `ms-settings:mousetouchpad` | Devices → Mouse & touchpad | *Enhance pointer precision*, on older versions behind *Additional mouse settings*: **test on Windows** | ✅ *Enhance pointer precision* |
 
 No Settings page (shown with "one click in the full version"): `consumer-features`, `device-companion-apps`
 (policies), `bing-search` (Windows Settings has no switch for web results in Search; `search-permissions` only covers
-cloud content search), `numlock`, `long-paths`, `detailed-bsod`, `verbose-logon`.
+cloud content search), `activity-history` (`ms-settings:privacy-activityhistory` is in Microsoft's list, but on build
+26300 it only opens the Settings home page and the search finds no activity history; removed after the Windows test),
+`numlock`, `detailed-bsod`, `verbose-logon`.
+
+Windows test 2026-12-19 (Windows 11 build 26300, CI build `1.1.0-ci.57` of PR #20, registered layout): the state shown
+for all 19 tweaks matched the registry (including *Partly* for `numlock`). `location`: all three values of the tweak are
+set and the `lfsvc` service is disabled, so Setupwise shows *Active*, but Windows Settings still shows *Location
+services: On* – an R-19 question, checked separately. Windows 10 is untested.
 
 Microsoft's list names the URIs and says that *"the availability of some settings pages varies by Windows version and
 SKU"*; it does not say which switch is on which page. That each link shows the right switch on Windows 10 and 11 is
@@ -386,9 +393,8 @@ reads the real state; a child `powershell.exe` writes the real HKCU, the app pro
 New log files landed in the existing real `%LOCALAPPDATA%\Setupwise\Logs`.
 
 **Still open:**
-- Windows tweaks (R-25): every *Open in Windows Settings* button opens the page with the right switch (Windows 10 and
-  11); the state shown for the other tweaks (checked only for `file-extensions` so far); the HKCU test with a
-  Store-installed, signed package.
+- Windows tweaks (R-25): the *Open in Windows Settings* buttons on Windows 10 and older Windows 11 versions (checked
+  on build 26300, see the link table); the HKCU test with a Store-installed, signed package.
 - Real winget installs and updates from the packaged app.
 - *Open log folder* (should open the `LocalCache` folder above), the imported selection on the page *Your selection*.
 - Whether `runas` works from the package (only relevant if self-elevation should come back).

@@ -33,7 +33,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | done (1.1.0) |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (1.1.0) |
 | R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | built, needs a test on Windows |
-| R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | built, needs a test on Windows |
+| R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | built, tested on Windows 11; Windows 10 open |
 
 ---
 
@@ -462,8 +462,9 @@ merged).
   embedded into both builds.
 - Store build: the page shows every tweak with its state (read from the registry as before), but no *Apply*, *Undo*
   or restore point, no tour step and no intro card. Each tweak has *Open in Windows Settings*, which opens its
-  `settingsUri` from `tweaks.json` (12 of 19, each URI checked against Microsoft's list; two are Windows 11 only and
-  say so); the other 7 say "one click in the full version". A hint at the top names the free full version –
+  `settingsUri` from `tweaks.json` (12 of 19, each URI checked against Microsoft's list and on Windows 11; three are
+  Windows 11 only and say so); the other 7 say "one click in the full version". After the Windows test on
+  2026-12-19: activity history has no link (its page is gone in current Windows 11), long paths got one. A hint at the top names the free full version –
   **without a link**, because policy 10.1.5 only allows acquiring own products through the Store.
 - `SettingsLinks` (Core) starts only `ms-settings:` URIs with a plain page name, through the shell and without
   arguments; anything else fails the validation of `tweaks.json` and is never started. Tests cover the shipped links,
@@ -478,5 +479,6 @@ Store-installed signed package and a review risk (policies 10.2.8, 10.6).
 **Later:** once Setupwise is in the Store, test the HKCU path with a private (hidden) Store package and only then
 submit the 10 HKCU tweaks; the HKLM tweaks stay with the full version (or a Win32 submission after R-15).
 
-**Needs a test on Windows:** every link opens the page with the right switch on Windows 10 and 11, and the state is
-right for the other tweaks (checked only for `file-extensions` so far).
+**Tested on Windows 11 build 26300 (2026-12-19):** the state of all 19 tweaks matched the registry, every link opened
+its page (two need one more click, *Task view* has no switch of that name any more), the full version applied and
+undid a tweak as before. **Still needs a test:** the links on Windows 10 and older Windows 11 versions.
