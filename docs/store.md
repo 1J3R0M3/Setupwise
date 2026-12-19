@@ -240,6 +240,31 @@ approval is unlikely, and it would not solve HKCU virtualization (below). Not re
 - Store: policy **10.6** – *"You must not circumvent operating system checks for capability usage."* Using a documented
   API is not circumventing, but a reviewer may see it that way. Medium risk, and HKCU only.
 
+**HKCU test, 2026-12-19** (Windows 11 build 26300, CI build `1.1.0-ci.58` from the never-merged branch
+`feature/r25-store-hkcu-test`, layout registered with `Add-AppxPackage -Register`, log: `Store, packaged: True`,
+`admin: False`; tweak `file-extensions`, `HideFileExt` before: `1`):
+
+| Path | Setupwise shows | `reg query` outside the package | File Explorer |
+|---|---|---|---|
+| A: normal *Apply* (child `powershell.exe`, no elevation, no desktop app policy set) | applied, *Active* | `0x0` | shows `.txt` |
+| A: *Undo* | undone, *Not active* | `0x1` | – |
+| B: write from the app process (`Registry.CurrentUser`) | *Active*, read back `0` | still `0x1` | no extensions |
+| B: undo in the app process | *Not active*, read back `1` | `0x1` | – |
+
+- A child process started without a desktop app policy wrote to the **real** HKCU – consistent with
+  `BREAKAWAY_ENABLE_PROCESS_TREE` being the default. B: the app's own writes are **virtualized** (private hive under
+  `%LOCALAPPDATA%\Packages\<PackageFamilyName>\SystemAppData\Helium`), the app reads its own copy back, Windows and
+  Explorer never see it.
+- So Way 4 works technically for the 10 HKCU tweaks, but only through a `powershell.exe` child (which the *Prepare*
+  page advises against) and only as observed on one PC with a sideloaded layout. Whether a Store-installed, signed
+  package behaves the same: **not documented – test on Windows**. The review risk (10.2.8, 10.6) is unchanged.
+- For Tweaks light the state shown is right as long as the package never writes the value itself (it only reads, and
+  reads fall through to the real registry). After B the private hive holds a copy of `HideFileExt`; removing the
+  test package (`Remove-AppxPackage`) deletes it.
+- Side finding: the log files of this run (`setupwise-2026-12-19.log`, `tweaks-*.log`) were created in the **real**
+  `%LOCALAPPDATA%\Setupwise\Logs`, which already existed from the installer version – not in the package's
+  `LocalCache` as described under [AppData redirection](#appdata-redirection) for new files. Cause not documented.
+
 #### Way 5: "Tweaks light"
 
 The page shows the tweaks and their state, and opens the matching Windows Settings page via an `ms-settings:` URI; the
@@ -300,7 +325,7 @@ needs a test on Windows**.
 | 1 Win32 submission (EXE) | all 19 + elevation, autostart | CA certificate: Certum €69 (set incl. card; renewal price not stated) with real name, or SignPath (declined for now) | low–medium (UniGetUI, PowerToys, tweak apps are in) | M: `/MSStore` switch, Store submission as EXE | silent install, Store-installed copy without own update check |
 | 2 MSIX + `allowElevation` | HKLM maybe, HKCU unclear | free | very high (partners/enterprises only) | M | `runas`/auto-elevation, HKCU virtualization |
 | 3 MSIX + unvirtualized registry | 10 HKCU at best | free | very high (games only) | S | whether excluded keys reach Explorer |
-| 4 process outside the package | 10 HKCU at best, not documented | free | medium (10.6, "avoid PowerShell") | M | whether a child process writes the real HKCU |
+| 4 process outside the package | 10 HKCU (child `powershell.exe` wrote the real HKCU in the 2026-12-19 test; the app process itself is virtualized) | free | medium (10.2.8, 10.6, "avoid PowerShell") | M | same result with a Store-installed, signed package |
 | 5 Tweaks light | 0 applied; about 12–13 via a Settings page, the rest as a hint | free | low | M | every URI on Windows 10 and 11, state read from the package |
 
 ## Maintainer checklist
@@ -353,9 +378,15 @@ installer version on the PC):
   `%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalCache\{Roaming,Local}\Setupwise`.
 - Opening a `.setupwise` file (path with a space) starts the packaged Setupwise with the quoted path as argument.
 
+**Checked on 2026-12-19** (Windows 11 build 26300, CI build `1.1.0-ci.58` of the HKCU test branch, registered layout,
+installer version used on this PC before): see the [HKCU test](#way-4-a-process-outside-the-package). The tweaks page
+reads the real state; a child `powershell.exe` writes the real HKCU, the app process itself writes a private copy.
+New log files landed in the existing real `%LOCALAPPDATA%\Setupwise\Logs`.
+
 **Still open:**
 - Windows tweaks (R-25): every *Open in Windows Settings* button opens the page with the right switch (Windows 10 and
-  11), and the state shown in the registered layout matches the PC.
+  11); the state shown for the other tweaks (checked only for `file-extensions` so far); the HKCU test with a
+  Store-installed, signed package.
 - Real winget installs and updates from the packaged app.
 - *Open log folder* (should open the `LocalCache` folder above), the imported selection on the page *Your selection*.
 - Whether `runas` works from the package (only relevant if self-elevation should come back).
