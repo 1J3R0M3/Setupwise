@@ -469,5 +469,14 @@ merged).
   arguments; anything else fails the validation of `tweaks.json` and is never started. Tests cover the shipped links,
   the full-version-only tweaks and a list of URIs that must be refused.
 
+**HKCU test (2026-12-19, [`docs/store.md`](store.md#way-4-a-process-outside-the-package)):** in a registered layout
+the normal *Apply* (a child `powershell.exe`) changed the real HKCU; writes from the app process itself only landed in
+the package's private copy. The state shown on the page was right. **Decided:** stay with "Tweaks light" for the
+first Store submission – applying through a PowerShell child is not promised by Microsoft, untested with a
+Store-installed signed package and a review risk (policies 10.2.8, 10.6).
+
+**Later:** once Setupwise is in the Store, test the HKCU path with a private (hidden) Store package and only then
+submit the 10 HKCU tweaks; the HKLM tweaks stay with the full version (or a Win32 submission after R-15).
+
 **Needs a test on Windows:** every link opens the page with the right switch on Windows 10 and 11, and the state is
-right in the registered MSIX layout (`Add-AppxPackage -Register`, see `docs/store.md`).
+right for the other tweaks (checked only for `file-extensions` so far).

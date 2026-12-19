@@ -264,6 +264,8 @@ approval is unlikely, and it would not solve HKCU virtualization (below). Not re
 - Side finding: the log files of this run (`setupwise-2026-12-19.log`, `tweaks-*.log`) were created in the **real**
   `%LOCALAPPDATA%\Setupwise\Logs`, which already existed from the installer version – not in the package's
   `LocalCache` as described under [AppData redirection](#appdata-redirection) for new files. Cause not documented.
+- **Decided (2026-12-19):** the first Store submission stays with Tweaks light; the HKCU path is tested again with a
+  private Store package once Setupwise is in the Store (R-25 *Later*).
 
 #### Way 5: "Tweaks light"
 
