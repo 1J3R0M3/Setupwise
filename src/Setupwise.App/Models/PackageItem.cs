@@ -2,6 +2,7 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Setupwise.App.Localization;
+using Setupwise.Core.Catalog;
 using Setupwise.Core.Packages;
 
 namespace Setupwise.App.Models;
@@ -30,6 +31,19 @@ public sealed partial class PackageItem : ObservableObject
 
     [ObservableProperty]
     public partial string? Description { get; set; }
+
+    /// <summary>What the app costs to use, from the catalog. Apps outside the catalog stay <see cref="AppCost.Free"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CostText))]
+    public partial AppCost Cost { get; set; }
+
+    /// <summary>Badge next to the name; null (hidden) for free apps.</summary>
+    public string? CostText => Cost switch
+    {
+        AppCost.Paid => Loc.T("Cost_Paid"),
+        AppCost.Trial => Loc.T("Cost_Trial"),
+        _ => null,
+    };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VersionText))]

@@ -34,6 +34,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (1.1.0) |
 | R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | built, needs a test on Windows |
 | R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | built, tested on Windows 11; Windows 10 open |
+| R-26 | [Mark apps that cost money](#r-26-mark-apps-that-cost-money) | S | built, needs a test on Windows |
 
 ---
 
@@ -482,3 +483,21 @@ submit the 10 HKCU tweaks; the HKLM tweaks stay with the full version (or a Win3
 **Tested on Windows 11 build 26300 (2026-12-19):** the state of all 19 tweaks matched the registry, every link opened
 its page (two need one more click, *Task view* has no switch of that name any more), the full version applied and
 undid a tweak as before. **Still needs a test:** the links on Windows 10 and older Windows 11 versions.
+
+## R-26 Mark apps that cost money
+
+**Goal:** before installing, users see that the vendor charges for an app.
+
+**Decision (2026-12-19):** paid apps and apps that only offer a trial may be in the catalog, but are clearly marked.
+
+**Built:**
+
+- Catalog field `cost` per app: `"trial"` (paid, with a free trial) or `"paid"` (no trial). Missing means a free version
+  is enough for private use. Unknown values are rejected.
+- A badge next to the app name on the app card, with a tooltip. It shows in every list, because all lists share one
+  item per app.
+- Nine apps are marked after a check of the vendors' price pages in December 2026.
+
+**Limits:** apps found through the search that are not in the catalog have no mark, since winget does not report prices.
+
+**Open:** test on Windows (narrow window, long names, light and dark theme).

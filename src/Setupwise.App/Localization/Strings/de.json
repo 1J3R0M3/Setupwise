@@ -46,6 +46,9 @@
 
   "Badge_Installed": "Installiert",
   "Badge_Update": "Update",
+  "Cost_Paid": "Kostenpflichtig",
+  "Cost_Trial": "Kostenpflichtig, mit Testversion",
+  "Cost_Tooltip": "Die Installation ist kostenlos, aber der Hersteller verlangt Geld für die Nutzung der App. Den Preis findest du auf der Website des Herstellers.",
 
   "Status_Queued": "Wartet",
   "Status_Installing": "Wird installiert …",

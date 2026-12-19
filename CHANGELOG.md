@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   there too and opens the matching page in Windows Settings (`ms-settings:`), where you change the setting yourself.
   Tweaks that Windows Settings does not offer point to the full version, which still applies and undoes all tweaks
   with one click. The installer/zip build is unchanged.
+- **Paid apps are marked** (R-26): catalog apps the vendor charges for show *Paid* or *Paid, free trial* next to their
+  name, in every list.
 - Starting Setupwise again while it runs brings the open window to the front (also for double-clicked `.setupwise`
   files) instead of opening a second one.
 

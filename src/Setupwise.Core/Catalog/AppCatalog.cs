@@ -46,6 +46,19 @@ public sealed class CatalogCategory
     public string Icon { get; init; } = "Apps24";
 }
 
+/// <summary>What a catalog app costs to use. Installing it through winget is always free.</summary>
+public enum AppCost
+{
+    /// <summary>Free to use, at least in a basic version. Default when the catalog entry has no "cost".</summary>
+    Free,
+
+    /// <summary>Paid app with a free trial (JSON "cost": "trial").</summary>
+    Trial,
+
+    /// <summary>Must be paid for, no free trial (JSON "cost": "paid").</summary>
+    Paid,
+}
+
 public sealed class CatalogApp
 {
     /// <summary>The winget package identifier, e.g. "Mozilla.Firefox".</summary>
@@ -60,6 +73,9 @@ public sealed class CatalogApp
 
     /// <summary>Leave the app out of the Microsoft Store build, e.g. tools that change Windows itself.</summary>
     public bool HideInStore { get; init; }
+
+    /// <summary>Whether the vendor charges for using the app; the app card marks it (R-26).</summary>
+    public AppCost Cost { get; init; }
 }
 
 public sealed class CatalogProfile

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Setupwise.Core.Catalog;
 using Setupwise.Core.Distribution;
 
@@ -39,6 +40,48 @@ public class CatalogTests
         Assert.Equal("Mozilla Firefox (Deutsch)", firefox.Name.Get(CultureInfo.GetCultureInfo("de-DE")));
         Assert.Equal("Mozilla Firefox (German)", firefox.Name.Get(CultureInfo.GetCultureInfo("en-US")));
     }
+
+    [Fact]
+    public void Shipped_catalog_marks_paid_apps()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "catalog.json"));
+        var apps = CatalogLoader.Load(stream).Apps.ToDictionary(a => a.Id);
+
+        Assert.Equal(AppCost.Trial, apps["Tonec.InternetDownloadManager"].Cost);
+        Assert.Equal(AppCost.Paid, apps["MullvadVPN.MullvadVPN"].Cost);
+        Assert.Equal(AppCost.Free, apps["7zip.7zip"].Cost);
+    }
+
+    [Theory]
+    [InlineData("", AppCost.Free)]
+    [InlineData(", \"cost\": \"trial\"", AppCost.Trial)]
+    [InlineData(", \"cost\": \"paid\"", AppCost.Paid)]
+    public void App_cost_is_read_from_the_catalog(string costField, AppCost expected)
+    {
+        Assert.Equal(expected, LoadWithCost(costField).Apps.Single().Cost);
+    }
+
+    [Theory]
+    [InlineData("\"expensive\"")]
+    [InlineData("\"1\"")]
+    [InlineData("1")]
+    public void Unknown_app_cost_is_rejected(string value)
+    {
+        Assert.Throws<JsonException>(() => LoadWithCost($", \"cost\": {value}"));
+    }
+
+    [Fact]
+    public void Validation_reports_combined_app_costs()
+    {
+        Assert.Contains(CatalogLoader.Validate(LoadWithCost(", \"cost\": \"trial, paid\"")), e => e.Contains("invalid cost", StringComparison.Ordinal));
+    }
+
+    private static AppCatalog LoadWithCost(string costField) => CatalogLoader.Load($$"""
+        {
+          "categories": [ { "id": "tools", "name": "Tools" } ],
+          "apps": [ { "id": "Vendor.App", "name": "App", "category": "tools"{{costField}} } ]
+        }
+        """);
 
     [Fact]
     public void Validation_reports_broken_references()

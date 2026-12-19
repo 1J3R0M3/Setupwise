@@ -122,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             var item = store.GetOrCreate(app.Id, app.Name.Get(Loc.Instance.Culture));
             item.Description = app.Description?.Get(Loc.Instance.Culture);
             item.Homepage = app.Homepage;
+            item.Cost = app.Cost;
         }
         foreach (var item in store.All) ApplyChoice(item);
         store.ItemCreated += (_, item) => ApplyChoice(item);

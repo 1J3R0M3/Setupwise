@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Setupwise.Core.Catalog;
@@ -11,6 +12,8 @@ public static partial class CatalogLoader
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        // Enums as names ("cost": "trial"); unknown names and numbers throw a JsonException.
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
     public static AppCatalog Load(Stream json)
@@ -54,6 +57,7 @@ public static partial class CatalogLoader
             if (app.Description is not null) RequireEnglish(app.Description, $"app '{app.Id}' description", errors);
             if (app.Homepage is { } homepage && (!homepage.IsAbsoluteUri || homepage.Scheme is not ("http" or "https")))
                 errors.Add($"App '{app.Id}' has an invalid homepage '{homepage}'.");
+            if (!Enum.IsDefined(app.Cost)) errors.Add($"App '{app.Id}' has an invalid cost '{app.Cost}'."); // e.g. "trial, paid"
         }
 
         var profileIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

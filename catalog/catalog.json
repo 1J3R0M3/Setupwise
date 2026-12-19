@@ -4,6 +4,8 @@
   // Texts can be a plain string or an object with translations: { "en": "...", "de": "..." }.
   // Icons are names from Fluent System Icons (https://github.com/microsoft/fluentui-system-icons).
   // "hideInStore": true leaves an app out of the Microsoft Store build (see docs/store.md).
+  // "cost" (optional): "trial" = paid app with a free trial, "paid" = paid without a trial. Leave it out if a free
+  // version is enough for private use.
   // "homepage" (optional) is the vendor's website, used for the icon; without it Setupwise asks "winget show".
   //
   // The categories and the assignment of apps to them follow WinUtil by Chris Titus Tech
@@ -105,7 +107,7 @@
       "description": { "en": "Chat client for Twitch.", "de": "Chat-Programm für Twitch." } },
     { "id": "Element.Element", "name": "Element", "category": "communication", "homepage": "https://element.io/",
       "description": { "en": "Secure messenger for the Matrix network.", "de": "Sicherer Messenger für das Matrix-Netzwerk." } },
-    { "id": "Proton.ProtonMail", "name": "Proton Mail", "category": "communication", "homepage": "https://proton.me/mail",
+    { "id": "Proton.ProtonMail", "name": "Proton Mail", "category": "communication", "homepage": "https://proton.me/mail", "cost": "trial",
       "description": { "en": "Encrypted email from Proton.", "de": "Verschlüsselte E-Mail von Proton." } },
     { "id": "Rakuten.Viber", "name": "Viber", "category": "communication", "homepage": "https://www.viber.com/",
       "description": { "en": "Free messages and calls.", "de": "Kostenlose Nachrichten und Anrufe." } },
@@ -146,7 +148,7 @@
       "description": { "en": "Free Java 25 development kit (LTS).", "de": "Kostenloses Java-25-Entwicklungspaket (LTS)." } },
     { "id": "Anthropic.Claude", "name": "Claude", "category": "development", "homepage": "https://claude.ai/download",
       "description": { "en": "Desktop app for Anthropic's AI assistant.", "de": "Desktop-App für den KI-Assistenten von Anthropic." } },
-    { "id": "Anthropic.ClaudeCode", "name": "Claude Code", "category": "development", "homepage": "https://code.claude.com/",
+    { "id": "Anthropic.ClaudeCode", "name": "Claude Code", "category": "development", "homepage": "https://code.claude.com/", "cost": "paid",
       "description": { "en": "AI coding agent for the terminal.", "de": "KI-Programmierassistent für das Terminal." } },
     { "id": "Anysphere.Cursor", "name": "Cursor", "category": "development", "homepage": "https://cursor.com/",
       "description": { "en": "Code editor with built-in AI.", "de": "Code-Editor mit eingebauter KI." } },
@@ -196,7 +198,7 @@
       "description": { "en": "Open-source AI coding agent for the terminal.", "de": "Quelloffener KI-Programmierassistent für das Terminal." } },
     { "id": "Starship.Starship", "name": "Starship", "category": "development", "homepage": "https://starship.rs/",
       "description": { "en": "Fast, customizable shell prompt.", "de": "Schnelle, anpassbare Eingabezeile für die Shell." } },
-    { "id": "SublimeHQ.SublimeText.4", "name": "Sublime Text", "category": "development", "homepage": "https://www.sublimetext.com/",
+    { "id": "SublimeHQ.SublimeText.4", "name": "Sublime Text", "category": "development", "homepage": "https://www.sublimetext.com/", "cost": "trial",
       "description": { "en": "Fast editor for code and text.", "de": "Schneller Editor für Code und Text." } },
     { "id": "Unity.UnityHub", "name": "Unity Hub", "category": "development", "homepage": "https://unity.com/",
       "description": { "en": "Installs the Unity game engine.", "de": "Installiert die Spiele-Engine Unity." } },
@@ -405,7 +407,7 @@
       "description": { "en": "Network scanner for security checks.", "de": "Netzwerkscanner für Sicherheitsprüfungen." } },
     { "id": "Maxon.CinebenchR23", "name": "Cinebench R23", "category": "protools", "homepage": "https://www.maxon.net/en/cinebench",
       "description": { "en": "CPU benchmark.", "de": "Prozessor-Benchmark." } },
-    { "id": "MullvadVPN.MullvadVPN", "name": "Mullvad VPN", "category": "protools", "homepage": "https://mullvad.net/",
+    { "id": "MullvadVPN.MullvadVPN", "name": "Mullvad VPN", "category": "protools", "homepage": "https://mullvad.net/", "cost": "paid",
       "description": { "en": "VPN without an account or email address.", "de": "VPN ohne Konto und E-Mail-Adresse." } },
     { "id": "OpenVPNTechnologies.OpenVPNConnect", "name": "OpenVPN Connect", "category": "protools", "homepage": "https://openvpn.net/",
       "description": { "en": "Client for OpenVPN servers.", "de": "Programm für OpenVPN-Server." } },
@@ -485,7 +487,7 @@
       "description": { "en": "Removes programs including leftovers.", "de": "Entfernt Programme samt Resten." } },
     { "id": "Veeam.VeeamAgent", "name": "Veeam Agent", "category": "utilities",
       "description": { "en": "Backup of the whole PC.", "de": "Sicherung des kompletten PCs." } },
-    { "id": "AgileBits.1Password", "name": "1Password", "category": "utilities", "homepage": "https://1password.com/",
+    { "id": "AgileBits.1Password", "name": "1Password", "category": "utilities", "homepage": "https://1password.com/", "cost": "trial",
       "description": { "en": "Password manager with sync.", "de": "Passwortmanager mit Synchronisierung." } },
     { "id": "amir1376.ABDownloadManager", "name": "AB Download Manager", "category": "utilities", "homepage": "https://abdownloadmanager.com/",
       "description": { "en": "Faster downloads with queue and resume.", "de": "Schnellere Downloads mit Warteschlange und Fortsetzen." } },
@@ -515,7 +517,7 @@
       "description": { "en": "Group policy editor for all Windows editions.", "de": "Gruppenrichtlinien-Editor für alle Windows-Editionen." } },
     { "id": "flux.flux", "name": "f.lux", "category": "utilities", "homepage": "https://justgetflux.com/",
       "description": { "en": "Warmer screen colors in the evening.", "de": "Wärmere Bildschirmfarben am Abend." } },
-    { "id": "Ghisler.TotalCommander", "name": "Total Commander", "category": "utilities", "homepage": "https://www.ghisler.com/",
+    { "id": "Ghisler.TotalCommander", "name": "Total Commander", "category": "utilities", "homepage": "https://www.ghisler.com/", "cost": "trial",
       "description": { "en": "Two-pane file manager.", "de": "Dateimanager mit zwei Fenstern." } },
     { "id": "GlavSoft.TightVNC", "name": "TightVNC", "category": "utilities", "homepage": "https://www.tightvnc.com/",
       "description": { "en": "Remote control over VNC.", "de": "Fernsteuerung per VNC." } },
@@ -549,11 +551,11 @@
       "description": { "en": "Encrypted password manager from Proton.", "de": "Verschlüsselter Passwortmanager von Proton." } },
     { "id": "qBittorrent.qBittorrent", "name": "qBittorrent", "category": "utilities", "homepage": "https://www.qbittorrent.org/",
       "description": { "en": "Free BitTorrent client without ads.", "de": "Kostenloses BitTorrent-Programm ohne Werbung." } },
-    { "id": "RARLab.WinRAR", "name": "WinRAR", "category": "utilities", "homepage": "https://www.win-rar.com/",
+    { "id": "RARLab.WinRAR", "name": "WinRAR", "category": "utilities", "homepage": "https://www.win-rar.com/", "cost": "trial",
       "description": { "en": "Archive manager for RAR and ZIP.", "de": "Archivprogramm für RAR und ZIP." } },
     { "id": "rcmaehl.MSEdgeRedirect", "name": "MSEdgeRedirect", "category": "utilities", "homepage": "https://github.com/rcmaehl/MSEdgeRedirect", "hideInStore": true,
       "description": { "en": "Opens Windows links in your default browser instead of Edge.", "de": "Öffnet Windows-Links im Standardbrowser statt in Edge." } },
-    { "id": "StartIsBack.StartAllBack", "name": "StartAllBack", "category": "utilities", "homepage": "https://www.startallback.com/",
+    { "id": "StartIsBack.StartAllBack", "name": "StartAllBack", "category": "utilities", "homepage": "https://www.startallback.com/", "cost": "trial",
       "description": { "en": "Classic Start menu and taskbar for Windows 11.", "de": "Klassisches Startmenü und Taskleiste für Windows 11." } },
     { "id": "sylikc.JPEGView", "name": "JPEGView", "category": "utilities", "homepage": "https://github.com/sylikc/jpegview",
       "description": { "en": "Lean, fast image viewer.", "de": "Schlanker, schneller Bildbetrachter." } },
@@ -561,8 +563,8 @@
       "description": { "en": "Remote support and remote access.", "de": "Fernwartung und Fernzugriff." } },
     { "id": "TechPowerUp.NVCleanstall", "name": "NVCleanstall", "category": "utilities", "homepage": "https://www.techpowerup.com/nvcleanstall/",
       "description": { "en": "Install NVIDIA drivers without extras.", "de": "NVIDIA-Treiber ohne Zusatzsoftware installieren." } },
-    { "id": "Tonec.InternetDownloadManager", "name": "Internet Download Manager", "category": "utilities", "homepage": "https://www.internetdownloadmanager.com/",
-      "description": { "en": "Download accelerator (paid).", "de": "Download-Beschleuniger (kostenpflichtig)." } },
+    { "id": "Tonec.InternetDownloadManager", "name": "Internet Download Manager", "category": "utilities", "homepage": "https://www.internetdownloadmanager.com/", "cost": "trial",
+      "description": { "en": "Download accelerator.", "de": "Download-Beschleuniger." } },
     { "id": "WhirlwindFX.SignalRgb", "name": "SignalRGB", "category": "utilities", "homepage": "https://www.signalrgb.com/",
       "description": { "en": "Control and sync RGB devices.", "de": "RGB-Geräte steuern und synchronisieren." } },
     { "id": "WiseCleaner.WiseProgramUninstaller", "name": "Wise Program Uninstaller", "category": "utilities", "homepage": "https://www.wisecleaner.com/wise-program-uninstaller.html",

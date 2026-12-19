@@ -49,6 +49,9 @@
 
   "Badge_Installed": "Installed",
   "Badge_Update": "Update",
+  "Cost_Paid": "Paid",
+  "Cost_Trial": "Paid, free trial",
+  "Cost_Tooltip": "Installing is free, but the vendor charges for using this app. You can find the price on the vendor's website.",
 
   "Status_Queued": "Waiting",
   "Status_Installing": "Installing…",

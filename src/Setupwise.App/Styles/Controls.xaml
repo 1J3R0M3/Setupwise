@@ -206,7 +206,19 @@
         <controls:PackageTile Size="32" Margin="0,0,14,0" />
 
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <!-- Left-aligned: the cost badge sits right after the name; a long name is trimmed and keeps the badge visible -->
+          <Grid HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Pill}"
+                    ToolTip="{loc:Tr Cost_Tooltip}"
+                    Visibility="{Binding CostText, Converter={StaticResource NullToCollapsed}}">
+              <TextBlock Text="{Binding CostText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Border>
+          </Grid>
           <TextBlock Text="{Binding Description}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                      Visibility="{Binding Description, Converter={StaticResource NullToCollapsed}}" />

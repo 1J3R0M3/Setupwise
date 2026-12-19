@@ -33,6 +33,8 @@ request, [suggest the app in an issue](https://github.com/1J3R0M3/Setupwise/issu
 3. Optionally add the id to a profile under `profiles`.
 4. Add `"hideInStore": true` if the app should not appear in the Microsoft Store build (tools that change Windows
    itself, or unofficial clients for other vendors' services).
+5. Add `"cost": "trial"` for a paid app with a free trial, or `"cost": "paid"` for one without. Leave it out if a free
+   version is enough for private use.
 
 **What belongs in the catalog?** An app fits when:
 
