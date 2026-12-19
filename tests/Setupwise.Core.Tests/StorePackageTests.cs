@@ -33,7 +33,7 @@ public class StorePackageTests
         Assert.False(store.AutoUpdate);
         Assert.False(store.SelfElevation);
         Assert.True(store.TweaksPage); // R-25: state and links to Windows Settings …
-        Assert.False(store.TweaksApply); // … but nothing is applied
+        Assert.True(store.TweaksApply); // TEST BRANCH: HKCU tweaks are applied in the Store build
         Assert.False(store.Autostart);
 
         var standard = AppFeatures.For(BuildFlavor.Standard);

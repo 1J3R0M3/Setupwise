@@ -33,7 +33,7 @@ public sealed record AppFeatures(bool CheckForAppUpdates, bool AutoUpdate, bool 
 {
     public static AppFeatures For(BuildFlavor flavor) => flavor switch
     {
-        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, TweaksPage: true, TweaksApply: false, Autostart: false),
+        BuildFlavor.Store => new AppFeatures(CheckForAppUpdates: false, AutoUpdate: false, SelfElevation: false, TweaksPage: true, TweaksApply: true /* TEST BRANCH feature/r25-store-hkcu-test: HKCU tweaks only, never merge */, Autostart: false),
         _ => new AppFeatures(CheckForAppUpdates: true, AutoUpdate: true, SelfElevation: true, TweaksPage: true, TweaksApply: true, Autostart: true),
     };
 }

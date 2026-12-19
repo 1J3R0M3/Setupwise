@@ -10,7 +10,7 @@
              d:DataContext="{d:DesignInstance vm:TweaksViewModel}">
   <UserControl.Resources>
     <DataTemplate x:Key="TweakSelectTemplate" DataType="{x:Type vm:TweakItemViewModel}">
-      <CheckBox Style="{StaticResource PackageCard}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,0,4">
+      <CheckBox Style="{StaticResource PackageCard}" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsSelectable}" Margin="0,0,0,4">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -104,7 +104,8 @@
                        Foreground="{DynamicResource SystemFillColorCautionBrush}" />
         <StackPanel>
           <TextBlock Text="{loc:Tr Tweaks_Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-          <CheckBox Margin="0,8,0,0" Content="{loc:Tr Tweaks_RestorePoint}" IsChecked="{Binding CreateRestorePoint}" />
+          <CheckBox Margin="0,8,0,0" Content="{loc:Tr Tweaks_RestorePoint}" IsChecked="{Binding CreateRestorePoint}"
+                    Visibility="{Binding ShowsRestorePoint, Converter={StaticResource BoolToVisibility}}" />
         </StackPanel>
       </DockPanel>
     </Border>
@@ -128,6 +129,11 @@
     <DockPanel Grid.Row="2" Margin="0,0,0,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <ui:Button Content="{loc:Tr Tweaks_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshStatesCommand}" />
+        <!-- TEST BRANCH: write the values in process instead of through PowerShell -->
+        <ui:Button Margin="8,0,0,0" Content="{loc:Tr Tweaks_UndoInProcess}" Command="{Binding UndoInProcessCommand}"
+                   Visibility="{Binding HkcuOnly, Converter={StaticResource BoolToVisibility}}" />
+        <ui:Button Margin="8,0,0,0" Content="{loc:Tr Tweaks_ApplyInProcess}" Command="{Binding ApplyInProcessCommand}"
+                   Visibility="{Binding HkcuOnly, Converter={StaticResource BoolToVisibility}}" />
         <ui:Button Margin="8,0,0,0" Content="{loc:Tr Tweaks_Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding UndoCommand}"
                    Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}" />
         <ui:Button Margin="8,0,0,0" Appearance="Primary" Content="{loc:Tr Tweaks_Apply}" Icon="{ui:SymbolIcon Checkmark24}" Command="{Binding ApplyCommand}"

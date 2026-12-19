@@ -154,7 +154,8 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         NavItem? tweaksNav = null;
         if (tweaks is not null)
         {
-            Tweaks = new TweaksViewModel(tweaks, readRegistry ?? TweakRunner.ReadRegistry, ShowInfo, AppPaths.Features.TweaksApply, SettingsLauncher.Open);
+            Tweaks = new TweaksViewModel(tweaks, readRegistry ?? TweakRunner.ReadRegistry, ShowInfo, AppPaths.Features.TweaksApply, SettingsLauncher.Open,
+                hkcuOnly: !AppPaths.Features.SelfElevation); // TEST BRANCH
             tweaksNav = new NavItem(Tweaks);
             NavItems.Add(tweaksNav);
         }

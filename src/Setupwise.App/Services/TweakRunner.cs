@@ -70,6 +70,53 @@ public static class TweakRunner
         return process.ExitCode;
     }
 
+    /// <summary>
+    /// TEST BRANCH feature/r25-store-hkcu-test: sets HKCU values with Setupwise's own process (Microsoft.Win32.Registry)
+    /// instead of a PowerShell child process, logs what Setupwise reads back, restarts Explorer if a tweak needs it.
+    /// </summary>
+    /// <returns>Number of values that could not be written.</returns>
+    public static int RunInProcess(IReadOnlyList<Tweak> tweaks, bool undo)
+    {
+        AppLog.Write($"{(undo ? "Undoing" : "Applying")} {tweaks.Count} tweak(s) IN PROCESS (test): {string.Join(", ", tweaks.Select(t => t.Id))}");
+        var failed = 0;
+        foreach (var change in tweaks.SelectMany(t => t.Registry))
+        {
+            var value = change.ValueFor(undo);
+            try
+            {
+                if (change.NeedsAdministrator) throw new InvalidOperationException("not HKCU, skipped");
+                using var key = Registry.CurrentUser.CreateSubKey(change.Path[(change.Path.IndexOf('\\', StringComparison.Ordinal) + 1)..], writable: true);
+                if (value is null) key.DeleteValue(change.Name, throwOnMissingValue: false);
+                else
+                {
+                    switch (change.Type)
+                    {
+                        case "DWord": key.SetValue(change.Name, unchecked((int)long.Parse(value, CultureInfo.InvariantCulture)), RegistryValueKind.DWord); break;
+                        case "QWord": key.SetValue(change.Name, long.Parse(value, CultureInfo.InvariantCulture), RegistryValueKind.QWord); break;
+                        case "ExpandString": key.SetValue(change.Name, value, RegistryValueKind.ExpandString); break;
+                        default: key.SetValue(change.Name, value, RegistryValueKind.String); break;
+                    }
+                }
+                AppLog.Write($"    OK     {change.Path}\\{change.Name} = {value ?? "(deleted)"}; read back: {ReadRegistry(change.Path, change.Name) ?? "(missing)"}");
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Security.SecurityException or UnauthorizedAccessException or IOException or FormatException or OverflowException)
+            {
+                failed++;
+                AppLog.Write($"    FAILED {change.Path}\\{change.Name}: {ex.Message}");
+            }
+        }
+        if (tweaks.Any(t => t.RestartExplorer))
+        {
+            foreach (var explorer in Process.GetProcessesByName("explorer"))
+            {
+                try { explorer.Kill(); AppLog.Write("    Explorer restarted"); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { AppLog.Write($"    Explorer not restarted: {ex.Message}"); }
+                finally { explorer.Dispose(); }
+            }
+        }
+        return failed;
+    }
+
     /// <summary>Reads a value as text, e.g. ("HKCU\Control Panel\Mouse", "MouseSpeed") → "1"; null if it does not exist.</summary>
     public static string? ReadRegistry(string path, string name)
     {

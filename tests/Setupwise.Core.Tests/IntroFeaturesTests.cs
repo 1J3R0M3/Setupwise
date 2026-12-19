@@ -15,7 +15,7 @@ public class IntroFeaturesTests
     [Fact]
     public void Store_build_leaves_Setupwise_updates_to_the_Store_and_does_not_advertise_one_click_tweaks()
     {
-        IntroFeature[] expected = [IntroFeature.PickApps, IntroFeature.InstallAll, IntroFeature.UpdatesStore];
+        IntroFeature[] expected = [IntroFeature.PickApps, IntroFeature.InstallAll, IntroFeature.UpdatesStore, IntroFeature.Tweaks]; // TEST BRANCH
         Assert.Equal(expected, IntroFeatures.For(AppFeatures.For(BuildFlavor.Store)));
     }
 }

@@ -20,8 +20,12 @@ public sealed partial class TweaksViewModel : PageViewModel
     /// <param name="canApply">False in the Store build: no applying, undoing or restore point.</param>
     /// <param name="openSettings">Opens an ms-settings: page (<see cref="SettingsLauncher.Open"/>).</param>
     public TweaksViewModel(TweakCatalog catalog, Func<string, string, string?> readRegistry, Action<InfoMessage> notify,
-        bool canApply = true, Action<string>? openSettings = null)
+        bool canApply = true, Action<string>? openSettings = null, bool hkcuOnly = false)
     {
+        // TEST BRANCH feature/r25-store-hkcu-test: the Store build applies only tweaks that stay in HKCU, without
+        // elevation and without a restore point, either through PowerShell (as the Standard build) or in process.
+        HkcuOnly = hkcuOnly;
+        CreateRestorePoint = !hkcuOnly;
         ArgumentNullException.ThrowIfNull(catalog);
         _readRegistry = readRegistry;
         _notify = notify;
@@ -31,7 +35,7 @@ public sealed partial class TweaksViewModel : PageViewModel
             .Select(c => new TweakGroupViewModel(
                 c.Name.Get(Loc.Instance.Culture),
                 Enum.TryParse<SymbolRegular>(c.Icon, out var symbol) ? symbol : SymbolRegular.Settings24,
-                catalog.Tweaks.Where(t => t.Category == c.Id).Select(t => new TweakItemViewModel(t, OnSelectionChanged, canApply, open)).ToList()))
+                catalog.Tweaks.Where(t => t.Category == c.Id).Select(t => new TweakItemViewModel(t, OnSelectionChanged, canApply, open) { IsSelectable = !hkcuOnly || !t.NeedsAdministrator }).ToList()))
             .Where(g => g.Items.Count > 0)
             .ToList();
         RefreshStates();
@@ -45,6 +49,11 @@ public sealed partial class TweaksViewModel : PageViewModel
     public bool CanApply { get; }
 
     public bool IsStoreView => !CanApply;
+
+    /// <summary>TEST BRANCH: only HKCU tweaks, no elevation, no restore point (Store build).</summary>
+    public bool HkcuOnly { get; }
+
+    public bool ShowsRestorePoint => !HkcuOnly;
 
     public IReadOnlyList<TweakGroupViewModel> Groups { get; }
 
@@ -71,6 +80,26 @@ public sealed partial class TweaksViewModel : PageViewModel
         OnPropertyChanged(nameof(SelectionText));
         ApplyCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
+        ApplyInProcessCommand.NotifyCanExecuteChanged();
+        UndoInProcessCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>TEST BRANCH: writes the values with Setupwise's own process instead of PowerShell.</summary>
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private void ApplyInProcess() => RunInProcess(undo: false);
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private void UndoInProcess() => RunInProcess(undo: true);
+
+    private void RunInProcess(bool undo)
+    {
+        var selected = Items.Where(i => i.IsSelected).ToList();
+        var failed = TweakRunner.RunInProcess(selected.Select(i => i.Tweak).ToList(), undo);
+        foreach (var item in selected) item.IsSelected = false;
+        RefreshStates();
+        _notify(failed == 0
+            ? InfoMessage.Success(Loc.T("Tweaks_Title"), Loc.F(undo ? "Tweaks_Undone" : "Tweaks_Applied", selected.Count))
+            : InfoMessage.Warning(Loc.T("Tweaks_Title"), Loc.F("Tweaks_Failed", failed)));
     }
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -132,6 +161,9 @@ public sealed partial class TweakItemViewModel : ObservableObject
 
     /// <summary>Ticking and applying (installer/zip build); false in the Store build.</summary>
     public bool CanApply { get; }
+
+    /// <summary>TEST BRANCH: false for tweaks that need administrator rights in the Store build.</summary>
+    public bool IsSelectable { get; init; } = true;
 
     /// <summary>Store build: a button opens the Windows Settings page of this tweak.</summary>
     public bool ShowsSettingsLink => !CanApply && Tweak.SettingsUri is not null;
