@@ -30,7 +30,8 @@
             <TextBlock Text="{loc:Tr Settings_ThemeDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="220" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Theme}" Width="220"
+                  ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon LocalLanguage24}">
         <ui:CardControl.Header>
@@ -39,7 +40,8 @@
             <TextBlock Text="{loc:Tr Settings_LanguageDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="220" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Language}" Width="220"
+                  ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,4"
               Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
@@ -64,7 +66,8 @@
             <TextBlock Text="{loc:Tr Settings_ModeDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="260" ItemsSource="{Binding ModeOptions}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Mode}" Width="260"
+                  ItemsSource="{Binding ModeOptions}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon People24}">
         <ui:CardControl.Header>
@@ -73,7 +76,8 @@
             <TextBlock Text="{loc:Tr Settings_ScopeDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="260" ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding SelectedScope}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Scope}" Width="260"
+                  ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding SelectedScope}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon DeveloperBoard24}">
         <ui:CardControl.Header>
@@ -82,7 +86,8 @@
             <TextBlock Text="{loc:Tr Settings_ArchitectureDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="260" ItemsSource="{Binding ArchitectureOptions}" SelectedItem="{Binding SelectedArchitecture}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Architecture}" Width="260"
+                  ItemsSource="{Binding ArchitectureOptions}" SelectedItem="{Binding SelectedArchitecture}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Globe24}">
         <ui:CardControl.Header>
@@ -91,7 +96,8 @@
             <TextBlock Text="{loc:Tr Settings_LocaleDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ComboBox Width="260" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" DisplayMemberPath="Label" />
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_Locale}" Width="260"
+                  ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" DisplayMemberPath="Label" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon ArrowRepeatAll24}">
         <ui:CardControl.Header>
@@ -100,7 +106,7 @@
             <TextBlock Text="{loc:Tr Settings_ForceDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding Force}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_Force}" IsChecked="{Binding Force}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Cube24}">
         <ui:CardControl.Header>
@@ -109,7 +115,7 @@
             <TextBlock Text="{loc:Tr Settings_SkipDepsDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding SkipDependencies}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_SkipDeps}" IsChecked="{Binding SkipDependencies}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon ArrowSync24}">
         <ui:CardControl.Header>
@@ -118,7 +124,7 @@
             <TextBlock Text="{loc:Tr Settings_IncludeUnknownDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding IncludeUnknownUpdates}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_IncludeUnknown}" IsChecked="{Binding IncludeUnknownUpdates}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon CalendarCancel24}">
         <ui:CardControl.Header>
@@ -147,7 +153,7 @@
             <TextBlock Text="{loc:Tr Settings_IgnoreHashDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding IgnoreSecurityHash}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_IgnoreHash}" IsChecked="{Binding IgnoreSecurityHash}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon ShieldError24}">
         <ui:CardControl.Header>
@@ -156,7 +162,7 @@
             <TextBlock Text="{loc:Tr Settings_IgnoreMalwareScanDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding IgnoreLocalArchiveMalwareScan}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_IgnoreMalwareScan}" IsChecked="{Binding IgnoreLocalArchiveMalwareScan}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon LockOpen24}"
                       Visibility="{Binding ShowElevation, Converter={StaticResource BoolToVisibility}}">
@@ -180,7 +186,7 @@
         </ui:CardControl.Header>
         <StackPanel Orientation="Horizontal">
           <ui:Button Appearance="Transparent" Margin="0,0,12,0" Content="{loc:Tr Settings_ClearIcons}" Command="{Binding ClearIconCacheCommand}" />
-          <ui:ToggleSwitch IsChecked="{Binding LoadIcons}" />
+          <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_Icons}" IsChecked="{Binding LoadIcons}" />
         </StackPanel>
       </ui:CardControl>
       <!-- The Store build is updated by the Store (R-13) -->
@@ -192,7 +198,7 @@
             <TextBlock Text="{loc:Tr Settings_AppUpdatesDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding CheckForAppUpdates}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_AppUpdates}" IsChecked="{Binding CheckForAppUpdates}" />
       </ui:CardControl>
       <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Beaker24}"
                       Visibility="{Binding ShowAppUpdateSettings, Converter={StaticResource BoolToVisibility}}">
@@ -202,7 +208,7 @@
             <TextBlock Text="{loc:Tr Settings_PreReleasesDesc}" Style="{StaticResource Caption}" />
           </StackPanel>
         </ui:CardControl.Header>
-        <ui:ToggleSwitch IsChecked="{Binding IncludePreReleases}" IsEnabled="{Binding CheckForAppUpdates}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_PreReleases}" IsChecked="{Binding IncludePreReleases}" IsEnabled="{Binding CheckForAppUpdates}" />
       </ui:CardControl>
 
       <!-- Advanced -->

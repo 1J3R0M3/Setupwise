@@ -114,7 +114,11 @@ public sealed partial class TweaksViewModel : PageViewModel
     }
 }
 
-public sealed record TweakGroupViewModel(string Title, SymbolRegular Symbol, IReadOnlyList<TweakItemViewModel> Items);
+public sealed record TweakGroupViewModel(string Title, SymbolRegular Symbol, IReadOnlyList<TweakItemViewModel> Items)
+{
+    /// <summary>Screen readers read this for list items.</summary>
+    public override string ToString() => Title;
+}
 
 public sealed partial class TweakItemViewModel : ObservableObject
 {
@@ -150,6 +154,10 @@ public sealed partial class TweakItemViewModel : ObservableObject
 
     public Tweak Tweak { get; }
     public string Name => Tweak.Name.Get(Loc.Instance.Culture);
+
+    /// <summary>Screen readers read this for list items.</summary>
+    public override string ToString() => Name;
+
     public string? Description => Tweak.Description?.Get(Loc.Instance.Culture);
     public bool NeedsAdministrator => CanApply && Tweak.NeedsAdministrator;
 

@@ -132,6 +132,9 @@ public sealed partial class ProfileViewModel : ObservableObject
     }
 
     public string Name => _profile.Name.Get(Loc.Instance.Culture);
+
+    /// <summary>Screen readers read this for list items.</summary>
+    public override string ToString() => Name;
     public string? Description => _profile.Description?.Get(Loc.Instance.Culture);
     public SymbolRegular Symbol { get; }
     public IReadOnlyList<PackageItem> Apps { get; }

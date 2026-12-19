@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -156,6 +157,7 @@ public class ScreenshotTests
             var name = $"{language}-{theme.ToString().ToLowerInvariant()}-{index++:00}-{Slug(nav.Title)}";
             Save(window, name, full: false);
             Save(window, name + "-full", full: true);
+            AssertReadableNames(window, name);
         }
 
         // Both navigation sections folded in.
@@ -341,6 +343,25 @@ public class ScreenshotTests
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var file = File.Create(Path.Combine(OutputDirectory, name + ".png"));
         encoder.Save(file);
+    }
+
+    /// <summary>What a screen reader gets for the page: no class names, and a name for every switch, choice and text box.</summary>
+    private static void AssertReadableNames(Window window, string page)
+    {
+        var problems = new List<string>();
+        void Visit(AutomationPeer peer)
+        {
+            var name = peer.GetName();
+            var type = peer.GetAutomationControlType();
+            if (name.StartsWith("Setupwise.", StringComparison.Ordinal)) problems.Add($"{type} reads a class name: {name}");
+            // A choice (ComboBox) carries the name itself, not the hidden text box in its template.
+            if (name.Length == 0 && peer is UIElementAutomationPeer { Owner: ToggleSwitch or ComboBox or CheckBox or System.Windows.Controls.TextBox { TemplatedParent: not ComboBox } })
+                problems.Add($"{type} has no name");
+            peer.ResetChildrenCache(); // or it still knows the previous page
+            foreach (var child in peer.GetChildren() ?? []) Visit(child);
+        }
+        Visit(UIElementAutomationPeer.CreatePeerForElement(window));
+        Assert.True(problems.Count == 0, $"{page}: {string.Join("; ", problems.Distinct())}");
     }
 
     private static IEnumerable<T> FindDescendants<T>(DependencyObject parent) where T : DependencyObject

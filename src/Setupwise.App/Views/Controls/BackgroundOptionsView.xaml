@@ -24,7 +24,7 @@
           <TextBlock Text="{loc:Tr Settings_RunInBackgroundDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
         </StackPanel>
       </ui:CardControl.Header>
-      <ui:ToggleSwitch IsChecked="{Binding RunInBackground}" />
+      <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_RunInBackground}" IsChecked="{Binding RunInBackground}" />
     </ui:CardControl>
     <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon Power24}" IsEnabled="{Binding RunInBackground}"
                     Visibility="{Binding ShowAutostart, Converter={StaticResource BoolToVisibility}}">
@@ -34,7 +34,7 @@
           <TextBlock Text="{loc:Tr Settings_AutostartDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
         </StackPanel>
       </ui:CardControl.Header>
-      <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+      <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_Autostart}" IsChecked="{Binding StartWithWindows}" />
     </ui:CardControl>
     <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon ArrowSync24}">
       <ui:CardControl.Header>
@@ -44,9 +44,10 @@
         </StackPanel>
       </ui:CardControl.Header>
       <StackPanel Orientation="Horizontal">
-        <ComboBox Width="170" Margin="0,0,12,0" ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding SelectedInterval}"
+        <ComboBox AutomationProperties.Name="{loc:Tr Settings_NotifyInterval}" Width="170" Margin="0,0,12,0"
+                  ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding SelectedInterval}"
                   DisplayMemberPath="Label" IsEnabled="{Binding NotifyUpdates}" />
-        <ui:ToggleSwitch IsChecked="{Binding NotifyUpdates}" />
+        <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_NotifyUpdates}" IsChecked="{Binding NotifyUpdates}" />
       </StackPanel>
     </ui:CardControl>
     <ui:CardControl Style="{StaticResource OptionRow}" Icon="{ui:SymbolIcon AlertOn24}">
@@ -56,7 +57,7 @@
           <TextBlock Text="{loc:Tr Settings_NotifyRunFinishedDesc}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
         </StackPanel>
       </ui:CardControl.Header>
-      <ui:ToggleSwitch IsChecked="{Binding NotifyRunFinished}" />
+      <ui:ToggleSwitch AutomationProperties.Name="{loc:Tr Settings_NotifyRunFinished}" IsChecked="{Binding NotifyRunFinished}" />
     </ui:CardControl>
   </StackPanel>
 </UserControl>

@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Screen readers now read what things are called: every switch, choice, text box and icon button has a name, and the
+  navigation, app and tweak lists no longer read internal class names.
+
 ## [1.2.0] - 2026-12-19
 
 Setupwise can keep running in the background and tell you about new updates, the Microsoft Store version shows the

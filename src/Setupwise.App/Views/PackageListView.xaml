@@ -36,7 +36,7 @@
 
             <DataTemplate DataType="{x:Type vm:SearchViewModel}">
               <StackPanel Orientation="Horizontal">
-                <ui:TextBox Width="360" PlaceholderText="{loc:Tr Search_Placeholder}" Loaded="OnSearchBoxLoaded"
+                <ui:TextBox Width="360" AutomationProperties.Name="{loc:Tr Search_Placeholder}" PlaceholderText="{loc:Tr Search_Placeholder}" Loaded="OnSearchBoxLoaded"
                             Icon="{ui:SymbolIcon Search24}" ClearButtonEnabled="True"
                             Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}">
                   <ui:TextBox.InputBindings>
@@ -57,7 +57,7 @@
 
             <DataTemplate DataType="{x:Type vm:InstalledViewModel}">
               <StackPanel Orientation="Horizontal">
-                <ui:TextBox Width="260" PlaceholderText="{loc:Tr Installed_Filter}" Icon="{ui:SymbolIcon Filter24}" ClearButtonEnabled="True"
+                <ui:TextBox Width="260" AutomationProperties.Name="{loc:Tr Installed_Filter}" PlaceholderText="{loc:Tr Installed_Filter}" Icon="{ui:SymbolIcon Filter24}" ClearButtonEnabled="True"
                             Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
                 <ui:Button Margin="8,0,0,0" Content="{loc:Tr Updates_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}" />
                 <ui:Button Margin="8,0,0,0" Content="{loc:Tr Installed_UninstallSelected}" Icon="{ui:SymbolIcon Delete24}"

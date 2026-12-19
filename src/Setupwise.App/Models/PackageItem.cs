@@ -29,6 +29,9 @@ public sealed partial class PackageItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(Initial))]
     public partial string Name { get; set; }
 
+    /// <summary>Screen readers read this for list items.</summary>
+    public override string ToString() => Name;
+
     [ObservableProperty]
     public partial string? Description { get; set; }
 

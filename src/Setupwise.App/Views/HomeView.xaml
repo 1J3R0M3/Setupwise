@@ -104,6 +104,13 @@
                 </DockPanel>
 
                 <ui:Button DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}">
+                  <!-- One button per profile: the name tells screen readers which profile it belongs to. -->
+                  <AutomationProperties.Name>
+                    <MultiBinding StringFormat="{}{0}: {1}">
+                      <Binding Path="Name" />
+                      <Binding Path="ButtonText" />
+                    </MultiBinding>
+                  </AutomationProperties.Name>
                   <ui:Button.Style>
                     <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                       <Setter Property="Appearance" Value="Primary" />

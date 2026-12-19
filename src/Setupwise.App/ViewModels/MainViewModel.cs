@@ -82,6 +82,9 @@ public sealed partial class NavItem : ObservableObject
     public partial int BadgeCount { get; set; }
 
     public bool HasBadge => BadgeCount > 0;
+
+    /// <summary>Screen readers read this for list items.</summary>
+    public override string ToString() => Title;
 }
 
 public sealed partial class MainViewModel : ObservableObject, IPackageActions

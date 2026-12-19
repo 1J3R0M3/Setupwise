@@ -11,7 +11,7 @@
     <StackPanel Margin="24,4,24,24">
       <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,12"
                  Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-      <ui:TextBox x:Name="Input" MaxLength="60" ClearButtonEnabled="True" TextChanged="OnTextChanged" />
+      <ui:TextBox x:Name="Input" AutomationProperties.LabeledBy="{Binding ElementName=MessageText}" MaxLength="60" ClearButtonEnabled="True" TextChanged="OnTextChanged" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
         <ui:Button x:Name="OkButton" Appearance="Primary" MinWidth="110" IsDefault="True"
                    Content="{loc:Tr Dialog_Ok}" Click="OnOk" IsEnabled="False" />

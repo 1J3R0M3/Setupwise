@@ -57,6 +57,7 @@
 
   <!-- ===== Navigation list (like the Windows 11 Settings app) ===== -->
   <Style x:Key="NavItemStyle" TargetType="ListBoxItem">
+    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Margin" Value="0,1" />
     <!-- Entries of a folded-in section -->
@@ -192,6 +193,7 @@
 
   <DataTemplate x:Key="PackageCardTemplate" DataType="{x:Type models:PackageItem}">
     <CheckBox Style="{StaticResource PackageCard}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,0,4"
+              AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Description, TargetNullValue=''}"
               ToolTip="{Binding Id}">
       <Grid>
         <Grid.ColumnDefinitions>
