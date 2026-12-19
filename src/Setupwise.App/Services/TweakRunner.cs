@@ -21,7 +21,7 @@ public sealed record TweakRunResult(int? ExitCode, IReadOnlyList<string> Log)
 /// </summary>
 public static class TweakRunner
 {
-    /// <summary>The tweak list embedded into the installer/zip build; null in the Store build.</summary>
+    /// <summary>The tweak list embedded into the app; null if it is missing.</summary>
     public static TweakCatalog? LoadCatalog()
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Setupwise.tweaks.json");

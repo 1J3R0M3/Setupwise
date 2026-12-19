@@ -5,7 +5,10 @@ using Setupwise.Core.Catalog;
 
 namespace Setupwise.Core.Tweaks;
 
-/// <summary>Windows tweaks (R-19) from catalog/tweaks.json – only shipped with the installer/zip build.</summary>
+/// <summary>
+/// Windows tweaks (R-19) from catalog/tweaks.json. The installer/zip build applies them; the Store build only shows their
+/// state and opens the matching Windows Settings page (R-25).
+/// </summary>
 public sealed class TweakCatalog
 {
     public int SchemaVersion { get; init; } = 1;
@@ -29,6 +32,18 @@ public sealed class Tweak
     public bool RestartExplorer { get; init; }
 
     public bool NeedsAdministrator => Registry.Any(r => r.NeedsAdministrator);
+
+    /// <summary>
+    /// The Windows Settings page where the user can change this setting themselves, e.g. "ms-settings:taskbar" (R-25).
+    /// Only <c>ms-settings:</c> URIs from Microsoft's list are allowed (<see cref="SettingsLinks"/>).
+    /// </summary>
+    public string? SettingsUri { get; init; }
+
+    /// <summary>The setting is only on that Settings page in Windows 11 (e.g. taskbar alignment).</summary>
+    public bool SettingsWindows11Only { get; init; }
+
+    /// <summary>No Settings page for it: the Store build only says that the full version applies it with one click.</summary>
+    public bool FullVersionOnly => SettingsUri is null;
 }
 
 /// <summary>One registry value: <see cref="Apply"/> turns the tweak on, <see cref="Undo"/> back. Null = delete the value.</summary>
@@ -82,6 +97,10 @@ public static class TweakLoader
             if (!categories.Contains(tweak.Category ?? string.Empty)) errors.Add($"Tweak '{tweak.Id}' uses unknown category '{tweak.Category}'.");
             if (tweak.Name?.Values.ContainsKey(LocalizedText.FallbackLanguage) != true) errors.Add($"Tweak '{tweak.Id}' needs an English name.");
             if (tweak.Registry.Count == 0) errors.Add($"Tweak '{tweak.Id}' changes nothing.");
+            if (tweak.SettingsUri is not null && !SettingsLinks.IsAllowed(tweak.SettingsUri))
+                errors.Add($"Tweak '{tweak.Id}': '{tweak.SettingsUri}' is not an ms-settings: page.");
+            if (tweak.SettingsWindows11Only && tweak.SettingsUri is null)
+                errors.Add($"Tweak '{tweak.Id}': settingsWindows11Only needs a settingsUri.");
             foreach (var change in tweak.Registry)
             {
                 if (!Hives.Any(h => change.Path?.StartsWith(h, StringComparison.OrdinalIgnoreCase) == true))

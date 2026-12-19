@@ -355,6 +355,12 @@
   "Tweaks_Failed": "{0} value(s) could not be changed. Details are in the log.",
   "Tweaks_Declined": "Nothing was changed: the administrator prompt was declined.",
   "Tweaks_Error": "The tweaks could not be run: {0}",
+  "Tweaks_SubtitleStore": "See how Windows is set up – privacy, Explorer, taskbar and more – and open the matching page in Windows Settings. Based on WinUtil by Chris Titus Tech.",
+  "Tweaks_IntroStore": "This version from the Microsoft Store does not change Windows settings itself. It shows whether each tweak is active and opens the page in Windows Settings where you change it yourself.",
+  "Tweaks_FullVersionBanner": "Apply and undo all tweaks with one click: in the free full version of Setupwise with its own installer.",
+  "Tweaks_OpenSettings": "Open in Windows Settings",
+  "Tweaks_FullVersionOnly": "One click in the full version",
+  "Tweaks_Windows11Only": "This setting is only in Windows 11.",
   "Tour_Tweaks_Title": "Windows tweaks",
   "Tour_Tweaks_Text": "Here you adjust Windows with one click: less telemetry, file extensions visible, taskbar on the left and more. Every tweak can be undone.",
 

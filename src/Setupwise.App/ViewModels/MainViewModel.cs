@@ -105,7 +105,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
     private NavItem? _pageNav; // navigation entry of the page that is shown
     private bool _navActionPending;
 
-    /// <param name="tweaks">Windows tweaks (installer/zip build only); null hides the page.</param>
+    /// <param name="tweaks">Windows tweaks; null hides the page. Applied only where the build allows it (R-19, R-25).</param>
     /// <param name="readRegistry">Reads registry values for the tweak states (the UI test passes a fake).</param>
     public MainViewModel(AppCatalog catalog, PackageStore store, IPackageManager? packages, IconLoader icons, AppSettings settings, HttpClient http,
         Core.Tweaks.TweakCatalog? tweaks = null, Func<string, string, string?>? readRegistry = null)
@@ -154,7 +154,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         NavItem? tweaksNav = null;
         if (tweaks is not null)
         {
-            Tweaks = new TweaksViewModel(tweaks, readRegistry ?? TweakRunner.ReadRegistry, ShowInfo);
+            Tweaks = new TweaksViewModel(tweaks, readRegistry ?? TweakRunner.ReadRegistry, ShowInfo, AppPaths.Features.TweaksApply, SettingsLauncher.Open);
             tweaksNav = new NavItem(Tweaks);
             NavItems.Add(tweaksNav);
         }
@@ -202,7 +202,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
             new("Selection", SymbolRegular.TaskListSquareLtr24, () => SelectedNav = _selectionNav),
             new("Install", SymbolRegular.ArrowDownload24, () => SelectedNav = _selectionNav),
             new("Updates", SymbolRegular.ArrowSync24, () => SelectedNav = _updatesNav),
-            .. tweaksNav is null ? Array.Empty<TourStep>() : [new TourStep("Tweaks", SymbolRegular.Options24, () => SelectedNav = tweaksNav)],
+            .. tweaksNav is null || !AppPaths.Features.TweaksApply ? Array.Empty<TourStep>() : [new TourStep("Tweaks", SymbolRegular.Options24, () => SelectedNav = tweaksNav)],
             new("Done", SymbolRegular.CheckmarkCircle24, () => SelectedNav = homeNav),
         ], () =>
         {

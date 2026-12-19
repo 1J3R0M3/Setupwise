@@ -39,8 +39,8 @@
     <Resource Include="..\..\assets\setupwise.ico" Link="Assets\setupwise.ico" />
   </ItemGroup>
 
-  <!-- Windows tweaks (R-19) only in the installer/zip build: the Store package does not contain them -->
-  <ItemGroup Condition="'$(SetupwiseFlavor)' != 'Store'">
+  <!-- Windows tweaks (R-19) in both builds: the Store build only shows their state and opens Windows Settings (R-25) -->
+  <ItemGroup>
     <EmbeddedResource Include="..\..\catalog\tweaks.json" Link="tweaks.json" LogicalName="Setupwise.tweaks.json" />
   </ItemGroup>
 

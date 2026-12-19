@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   you do not know yet (every 4 hours, daily or weekly), and a notification when installs finish while you do something
   else. A card after the intro – and once after updating – lets you choose; *Settings → Notifications and background*
   has the same switches.
+- **Windows tweaks in the Microsoft Store version** (R-25): the page *Windows tweaks* shows the state of every tweak
+  there too and opens the matching page in Windows Settings (`ms-settings:`), where you change the setting yourself.
+  Tweaks that Windows Settings does not offer point to the full version, which still applies and undoes all tweaks
+  with one click. The installer/zip build is unchanged.
 - Starting Setupwise again while it runs brings the open window to the front (also for double-clicked `.setupwise`
   files) instead of opening a second one.
 
