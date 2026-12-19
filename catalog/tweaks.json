@@ -306,8 +306,8 @@
         "de": "Dateiendungen anzeigen"
       },
       "description": {
-        "en": "File Explorer shows endings like .exe or .pdf – makes fake files easier to spot.",
-        "de": "Der Explorer zeigt Endungen wie .exe oder .pdf – so erkennst du getarnte Dateien leichter."
+        "en": "File Explorer shows endings like .exe or .pdf. This makes fake files easier to spot.",
+        "de": "Der Explorer zeigt Endungen wie .exe oder .pdf. So erkennst du getarnte Dateien leichter."
       },
       "registry": [
         {
@@ -480,8 +480,8 @@
         "de": "Keine Einrastfunktion-Abfrage"
       },
       "description": {
-        "en": "Pressing Shift five times no longer opens the Sticky Keys prompt – handy for gaming.",
-        "de": "Fünfmal Umschalt drücken öffnet nicht mehr die Abfrage zur Einrastfunktion – praktisch beim Spielen."
+        "en": "Pressing Shift five times no longer opens the Sticky Keys prompt. Handy for gaming.",
+        "de": "Fünfmal Umschalt drücken öffnet nicht mehr die Abfrage zur Einrastfunktion. Praktisch beim Spielen."
       },
       "registry": [
         {
@@ -503,8 +503,8 @@
         "de": "Mausbeschleunigung abschalten"
       },
       "description": {
-        "en": "The cursor moves exactly as far as the mouse, independent of speed – preferred by many gamers.",
-        "de": "Der Mauszeiger bewegt sich genau so weit wie die Maus, unabhängig vom Tempo – bei vielen Spielern beliebt."
+        "en": "The cursor moves exactly as far as the mouse, independent of speed. Many gamers prefer this.",
+        "de": "Der Mauszeiger bewegt sich genau so weit wie die Maus, unabhängig vom Tempo. Bei vielen Spielern beliebt."
       },
       "registry": [
         {

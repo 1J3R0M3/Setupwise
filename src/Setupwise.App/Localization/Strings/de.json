@@ -352,7 +352,7 @@
   "Tweaks_Failed": "{0} Wert(e) konnten nicht geändert werden. Details stehen im Protokoll.",
   "Tweaks_Declined": "Nichts geändert: Die Abfrage nach Administratorrechten wurde abgelehnt.",
   "Tweaks_Error": "Die Tweaks konnten nicht ausgeführt werden: {0}",
-  "Tweaks_SubtitleStore": "Sieh nach, wie Windows eingestellt ist – Datenschutz, Explorer, Taskleiste und mehr – und öffne die passende Seite in den Windows-Einstellungen. Basierend auf WinUtil von Chris Titus Tech.",
+  "Tweaks_SubtitleStore": "Sieh nach, wie Windows eingestellt ist (Datenschutz, Explorer, Taskleiste), und öffne die passende Seite in den Windows-Einstellungen. Basierend auf WinUtil von Chris Titus Tech.",
   "Tweaks_IntroStore": "Diese Version aus dem Microsoft Store ändert keine Windows-Einstellungen selbst. Sie zeigt, ob ein Tweak aktiv ist, und öffnet die Seite in den Windows-Einstellungen, auf der du ihn selbst änderst.",
   "Tweaks_FullVersionBanner": "Alle Tweaks mit einem Klick anwenden und rückgängig machen: in der kostenlosen Vollversion von Setupwise mit eigenem Installationsprogramm.",
   "Tweaks_OpenSettings": "In den Windows-Einstellungen öffnen",
