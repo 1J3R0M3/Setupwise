@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - Setupwise no longer crashes on start when *Light* or *Dark* is chosen under *Settings → Theme* ("You cannot unwatch
   a window that is not yet loaded"). Only *System* started.
+- The tweak *Turn off location tracking* also sets the Windows policy *Turn off location*. On current Windows 11 its
+  registry values alone did not always turn location off: *Settings → Privacy & security → Location* could still show
+  location services on. Windows now locks those switches while the tweak is applied. A PC that had the old tweak
+  applied shows it as not applied again until you apply it once more.
 
 ## [1.1.0] - 2026-12-09
 

@@ -162,10 +162,21 @@
         "de": "Standortermittlung abschalten"
       },
       "description": {
-        "en": "Apps can no longer ask for your location; offline maps are no longer updated automatically.",
-        "de": "Programme können deinen Standort nicht mehr abfragen; Offline-Karten werden nicht mehr automatisch aktualisiert."
+        "en": "Turns location off for the whole PC: apps can no longer get your location, and Windows locks the location switches in Settings. Offline maps are no longer updated automatically.",
+        "de": "Schaltet den Standort für den ganzen PC ab: Programme können deinen Standort nicht mehr abfragen, Windows sperrt die Standort-Schalter in den Einstellungen. Offline-Karten werden nicht mehr automatisch aktualisiert."
       },
       "registry": [
+        // Not in WinUtil: the documented Group Policy "Turn off location" (Sensors.admx, DisableLocation_2; Policy CSP
+        // System/AllowLocation: "Force Location Off. All Location Privacy settings are toggled off and grayed out").
+        // The ConsentStore value below is undocumented; on Windows 11 build 26300 it was set to Deny while Settings
+        // still showed location services on.
+        {
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+          "name": "DisableLocation",
+          "type": "DWord",
+          "apply": "1",
+          "undo": null
+        },
         {
           "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
           "name": "Value",
