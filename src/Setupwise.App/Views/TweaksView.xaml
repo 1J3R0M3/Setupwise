@@ -65,7 +65,15 @@
           <Grid Grid.Column="2" Margin="12,0,0,0" Width="300" VerticalAlignment="Center">
             <ui:Button HorizontalAlignment="Stretch" Content="{loc:Tr Tweaks_OpenSettings}" Icon="{ui:SymbolIcon Open24}"
                        Command="{Binding OpenSettingsCommand}" ToolTip="{Binding Tweak.SettingsUri}"
-                       Visibility="{Binding ShowsSettingsLink, Converter={StaticResource BoolToVisibility}}" />
+                       Visibility="{Binding ShowsSettingsLink, Converter={StaticResource BoolToVisibility}}">
+                <!-- One button per tweak: the name tells screen readers which tweak it belongs to. -->
+                <AutomationProperties.Name>
+                    <MultiBinding StringFormat="{}{0}: {1}">
+                        <Binding Path="Name" />
+                        <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
+                    </MultiBinding>
+                </AutomationProperties.Name>
+            </ui:Button>
             <TextBlock Text="{loc:Tr Tweaks_FullVersionOnly}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
                        VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                        Visibility="{Binding ShowsFullVersionHint, Converter={StaticResource BoolToVisibility}}" />
