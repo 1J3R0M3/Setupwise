@@ -144,6 +144,139 @@ not be 0**. So `0.x` versions can be built and tested, but **not submitted** –
 - **10.2.9** (EXE/MSI submission instead of MSIX) requires an installer signed with a CA certificate – not possible
   without code signing (R-15), so MSIX is the only way for Setupwise.
 
+### Windows tweaks in the Store (R-25 research)
+
+Checked on 2026-12-19 (sources under [Sources](#sources), Store Policies 7.20). Question: can the 19 tweaks of
+`catalog/tweaks.json` (R-19) be offered in the Store build, ideally all of them?
+
+**The tweaks by hive** (checked in `tweaks.json`): 10 only HKCU (`bing-search`, `dark-mode`, `file-extensions`,
+`hidden-files`, `taskbar-left`, `taskbar-search`, `task-view`, `end-task`, `sticky-keys`, `mouse-acceleration`),
+2 mixed (`telemetry`: HKCU + HKLM; `numlock`: HKCU + `HKU\.Default`), 7 only HKLM (`activity-history`, `location`,
+`consumer-features`, `device-companion-apps`, `long-paths`, `detailed-bsod`, `verbose-logon`). HKLM and HKU need
+administrator rights.
+
+#### How other apps do it
+
+Checked with `winget show --source msstore` (installer type and URL as the Store reports them):
+
+| App (Store id) | Store package | Notes |
+|---|---|---|
+| UniGetUI (`XPFFTQ032PTPHF`) | **EXE** (Win32 submission), installer on Devolutions' CDN | The normal Inno Setup installer, run with `/MSStore` ("skip the MSVC and WebView2 dependency installers, do not launch UniGetUI after installation, and disable startup at login", `docs/CLI.md`). Signed during the build with Devolutions' own certificate from Azure Key Vault (`SignTool=azsign`, `build-release.yml`). No MSIX manifest in the repository, so no `allowElevation` – the app runs unpackaged and elevates like the GitHub version. |
+| Microsoft PowerToys (`XP89DCGQ3K6VLD`) | **EXE**, installer URL on `github.com/microsoft/PowerToys/releases` | Shows that a versioned GitHub release URL is accepted as download URL. |
+| Ashampoo WinOptimizer 2025 (`XPFPBXFGL2G7CK`), Nova Tweaks (`XPFD520T73KFV6`) | **EXE** | System "optimizer"/tweak apps are in the Store – as Win32 submissions. |
+| PC Tweaker (`9NH3C6DT1G87`) | MSIX (`msstore`) | What it can change from inside the package is unknown. |
+
+Every app found that changes Windows or needs admin rights is a **Win32 (EXE) submission**, not an MSIX.
+
+#### Way 1: Win32 submission (EXE/MSI) instead of MSIX
+
+- Policy **10.2.9**: non-gaming products may submit an HTTPS download URL; the installer must be `.msi` or `.exe`;
+  *"The binary and all of its Portable Executable (PE) files must be digitally signed with a code signing certificate
+  that chains up to a certificate issued by a Certificate Authority (CA) that is part of the Microsoft Trusted Root
+  Program"*; versioned URL, binary must not change; silent install, *"however a User Account Control (UAC) dialog is
+  allowed"*; standalone installer, no web stub. OV/EV and hash algorithm are not specified. The docs do not say that
+  the Store signs EXE/MSI – the Store signs only MSIX (*"Free Microsoft code signing and CDN hosting"* is listed for
+  MSIX). Win32 submissions are allowed since June 2021.
+- The app then runs **unpackaged**: no AppData/registry virtualization, elevation as today, all 19 tweaks, also
+  autostart (R-24) and *Restart as administrator*. The MSIX rules about elevation (*"apps that require elevation for
+  any part of their functionality won't be accepted"*) are in the MSIX packaging docs; the Win32 rules only mention
+  the UAC dialog.
+- The Store copy must not update itself from GitHub: the docs do not say so for Win32 apps, but every update needs a
+  new versioned URL in Partner Center. Like UniGetUI's `/MSStore`, the installer would need a switch that turns off
+  the own update check (today the Store flavour is a build-time setting).
+- **Certificate for a private person in Germany** (compared with R-15):
+  - SignPath Foundation: declined in December 2026, reapplying later is welcome. Whether a certificate in
+    SignPath Foundation's name is accepted for a submission under the `1J3R0M3` account: **not documented – ask
+    Partner Center support**.
+  - Azure Artifact Signing: *"Individual developers must be located in the United States or Canada"* (quickstart,
+    May 2026) – still not available.
+  - Certum Open Source Code Signing: €69 for the set with card and reader (shop, 2026-12-19), only for individuals with
+    a public open-source project, the certificate holds the person's data with the prefix "Open Source Developer"
+    (so the **real name** is public), revoked if used for commercially distributed software. Whether Certum is in the
+    Trusted Root Program was not confirmed from Microsoft's list (only Certum's own claim).
+  - So: free and without real name there is no accepted certificate today.
+- **SmartScreen for GitHub downloads:** a Store-signed MSIX does **not** help – *"Store-distributed apps are signed by
+  a Microsoft certificate"*, nothing says that this carries over to a separate EXE. A Win32 submission is different:
+  the Store installs exactly the signed installer from GitHub, so the signature that the Store requires is the same
+  that helps GitHub downloads (reputation still builds over time; *"EV certificates no longer bypass SmartScreen"*).
+  Way 1 therefore means: solve R-15 first.
+
+#### Way 2: MSIX with `allowElevation`
+
+The capability docs describe `allowElevation` for apps *"developed by Microsoft partners or enterprise organizations"*
+that depend on auto-elevation; for the Store it is *"subject to approval under strict criteria"* (see
+[Run as administrator](#run-as-administrator-runas)). For an individual developer without a partner status an
+approval is unlikely, and it would not solve HKCU virtualization (below). Not realistic.
+
+#### Way 3: MSIX with unvirtualized registry
+
+- `desktop6:RegistryWriteVirtualization="disabled"` (Windows 10 1903, build 18362): *"If disabled, other apps can read
+  or write the same registry entries."* Needs `unvirtualizedResources`, *"currently intended to be used only by certain
+  types of desktop PC games that are published by Microsoft and our partners"*.
+- **Flexible virtualization** (`virtualization:RegistryWriteVirtualization` with `virtualization:ExcludedKeys`,
+  up to 1000 keys): only the listed keys are written to the real registry and stay after uninstall. *"You can declare
+  only Registry locations that are within HKCU."* The element *"requires the unvirtualizedResources restricted
+  capability"*. Minimum version: the overview says *"introduced in Windows 11"*, the element page says build 20348 –
+  the docs disagree.
+- At best this covers the 10 HKCU tweaks (no HKLM, no elevation), and only with a restricted capability that Microsoft
+  describes for games. Not realistic for the Store.
+
+#### Way 4: a process outside the package
+
+- Registry rules for packaged apps: *"All writes under HKCU are copied on write to a private per-user, per-app
+  location"* – but the section *"applies only to virtualized apps"*, and the page does not say which packaged apps are
+  virtualized. The *Prepare* page says HKLM writes fail with access denied, *Behind the scenes* says writes outside the
+  package are *"allowed as long as the user has permission"*. **Contradictory – test on Windows.**
+- Child processes: `PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY` (Windows 10 1703+) lets a packaged app choose whether
+  child processes run *"outside of the desktop app runtime environment"*;
+  `PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE` is documented as *"the default for processes for which
+  no policy has been set"*. Whether such a child (e.g. the tweak engine's `powershell.exe`) writes to the real HKCU:
+  **not documented – test on Windows**. The *Prepare* page also advises: *"Avoid starting command utilities such as
+  PowerShell and Cmd.exe."*
+- `uap10:RuntimeBehavior="win32App"` + `uap10:TrustLevel="mediumIL"` (Windows 10 2004) is meant for *"other kinds of
+  Win32 app, including apps packaged with external location"*; the docs do not tie it to switching off virtualization.
+- Elevated child processes (`runas`) from the package: **not documented – test on Windows** (see above). Without
+  elevation, HKLM tweaks are impossible anyway.
+- Store: policy **10.6** – *"You must not circumvent operating system checks for capability usage."* Using a documented
+  API is not circumventing, but a reviewer may see it that way. Medium risk, and HKCU only.
+
+#### Way 5: "Tweaks light"
+
+The page shows the tweaks and their state, and opens the matching Windows Settings page via an `ms-settings:` URI; the
+user changes the setting there. Launching Settings is the documented, supported way (*Launch Windows Settings*). A
+first look at the official URI list: `ms-settings:colors`, `taskbar`, `privacy-general`, `privacy-feedback`,
+`privacy-activityhistory`, `privacy-location`, `developers`, `easeofaccess-keyboard`, `mousetouchpad`,
+`search-permissions` exist; each tweak's page (and Windows 10/11 differences) still has to be checked one by one.
+Likely without a Settings page: `consumer-features`, `device-companion-apps`, `numlock`, `long-paths`,
+`detailed-bsod`, `verbose-logon`.
+
+#### Store policies
+
+- **10.2.8**: *"You are required to use supported methods and must obtain user consent to change any user's Windows
+  settings … Unsupported methods include but are not limited to use of accessibility APIs or undocumented or
+  unsupported APIs in unsupported ways."* Consent: Setupwise only applies what the user picked and confirmed. *Supported
+  methods*: documented policy values (`HKLM\SOFTWARE\Policies\…`, used by Group Policy) are a documented admin
+  interface; undocumented Explorer values (e.g. `TaskbarAl`, `TaskbarEndTask`) are a grey zone. The policies do not
+  draw this line; Ashampoo WinOptimizer and Nova Tweaks show that tweak apps get through (as Win32 apps).
+- **10.2** (intro): *"You will not disable any platform safety or comfort features."* Nothing in the policies names
+  telemetry or privacy settings; the words "registry", "elevation", "administrator" and "telemetry" do not appear.
+  Setupwise's tweaks do not touch security features (R-19).
+- **Links to a version outside the Store:** no rule forbids it explicitly. But **10.1.5** allows acquiring *"Other
+  products published by you as long as the other products are also distributed through the Microsoft Store and the
+  acquisition of those products is through the Store"*, and **10.1.1** forbids misleading customers about features.
+  A download link to the full version on GitHub is therefore a risk; a hint **without** link (the listing's website
+  field may point to GitHub anyway) is the safe choice.
+
+#### Summary
+
+| Way | Tweaks | Cost | Store review risk | Effort | Test on Windows |
+|---|---|---|---|---|---|
+| 1 Win32 submission (EXE) | all 19 + elevation, autostart | CA certificate: Certum €69 (set incl. card; renewal price not stated) with real name, or SignPath (declined for now) | low–medium (UniGetUI, PowerToys, tweak apps are in) | M: `/MSStore` switch, Store submission as EXE | silent install, Store-installed copy without own update check |
+| 2 MSIX + `allowElevation` | HKLM maybe, HKCU unclear | free | very high (partners/enterprises only) | M | `runas`/auto-elevation, HKCU virtualization |
+| 3 MSIX + unvirtualized registry | 10 HKCU at best | free | very high (games only) | S | whether excluded keys reach Explorer |
+| 4 process outside the package | 10 HKCU at best, not documented | free | medium (10.6, "avoid PowerShell") | M | whether a child process writes the real HKCU |
+| 5 Tweaks light | 0 applied; about 12–13 via a Settings page, the rest as a hint | free | low | M | every URI on Windows 10 and 11, state read from the package |
+
 ## Maintainer checklist
 
 These steps need the maintainer's account and cannot be done by Claude.
@@ -220,3 +353,11 @@ installer version on the PC):
 - [Store listing info](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info) – *What's new in this version* (formerly *Release notes*): per language, max. 1500 characters, leave empty on the first submission; texts per release in `store-listing.md`
 - [Create an app submission](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/create-app-submission), [Screenshots and images](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images)
 - [Add-AppxPackage](https://learn.microsoft.com/powershell/module/appx/add-appxpackage) – `-Register`
+- R-25 research (2026-12-19):
+  - [MSI/EXE app package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/app-package-requirements), [Upload MSI/EXE packages](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/upload-app-packages) – signing, versioned URL, silent install
+  - [Flexible virtualization](https://learn.microsoft.com/windows/msix/desktop/flexible-virtualization), [desktop6:RegistryWriteVirtualization](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-desktop6-registrywritevirtualization), [virtualization:ExcludedKeys](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-virtualization-excludedkeys)
+  - [UpdateProcThreadAttribute](https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute) – `PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY`; [Application element](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-application) – `uap10:RuntimeBehavior`, `uap10:TrustLevel`
+  - [Launch Windows Settings](https://learn.microsoft.com/windows/apps/develop/launch/launch-settings-app) – `ms-settings:` URIs
+  - [SmartScreen reputation for app developers](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+  - [Artifact Signing quickstart](https://learn.microsoft.com/azure/artifact-signing/quickstart) – individuals only in the USA and Canada; [Certum Open Source Code Signing](https://shop.certum.eu/open-source-code-signing.html)
+  - [Devolutions/UniGetUI](https://github.com/Devolutions/UniGetUI) – `UniGetUI.iss` (`/MSStore`), `docs/CLI.md`, `.github/workflows/build-release.yml`; Store data via `winget show --source msstore`
