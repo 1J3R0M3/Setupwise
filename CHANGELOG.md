@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+Setupwise can keep running in the background and tell you about new updates, the Microsoft Store version shows the
+state of the Windows tweaks, and paid apps are marked.
+
 ### Added
 - **Notifications and background** (R-24), all off until you turn them on: keep Setupwise running in the notification
   area when the window closes, start it hidden with Windows (installer/zip build), one quiet notification for updates

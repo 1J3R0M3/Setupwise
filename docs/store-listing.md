@@ -38,12 +38,12 @@ Setupwise ist kostenlos und quelloffen (GPL-3.0), ohne Werbung, ohne Konto und o
 
 ### Neuigkeiten in dieser Version (max. 1500 Zeichen, beim ersten Einreichen leer lassen)
 
-Version 1.1.0:
-- Installierte Programme verwalten: per Rechtsklick neu installieren, reparieren oder deinstallieren. Die Seite „Installiert“ hat jetzt ein Filterfeld und „Auswahl deinstallieren“.
-- Bei jedem Programm: Details anzeigen und Paket-ID kopieren.
-- Neues animiertes Intro beim ersten Start; jederzeit erneut ansehbar in den Einstellungen.
-- Das Protokoll klappt beim Seitenwechsel zu einer schmalen Leiste ein, statt jede Seite zu verdecken.
-- Neu im Katalog: Moonfin (Jellyfin-Client).
+Version 1.2.0:
+- Benachrichtigungen: Setupwise kann im Hintergrund weiterlaufen und dir neue Updates oder fertige Installationen melden. Alles ist aus, bis du es einschaltest.
+- Neue Seite „Windows-Tweaks“: Sie zeigt, welche Einstellungen aktiv sind, und öffnet die passende Seite in den Windows-Einstellungen.
+- Kostenpflichtige Programme sind im Katalog gekennzeichnet.
+- Wenn Setupwise schon läuft, holt ein erneuter Start das offene Fenster nach vorn.
+- Behoben: Setupwise stürzte beim Start ab, wenn das Design fest auf „Hell“ oder „Dunkel“ stand.
 
 ### Produktfeatures
 
@@ -133,12 +133,12 @@ Setupwise is free and open source (GPL-3.0), with no ads, no account and no tele
 
 ### What's new in this version (max. 1500 characters, leave empty on the first submission)
 
-Version 1.1.0:
-- Manage installed apps: right-click to reinstall, repair or uninstall them. The "Installed" page now has a filter box and "Uninstall selected".
-- Every app: show details and copy its package id.
-- New animated intro on the first start; watch it again any time in the settings.
-- The log folds into a slim bar when you switch pages instead of covering every page.
-- New in the catalog: Moonfin (Jellyfin client).
+Version 1.2.0:
+- Notifications: Setupwise can keep running in the background and tell you about new updates or finished installs. Everything is off until you turn it on.
+- New page "Windows tweaks": it shows which settings are on and opens the matching page in Windows Settings.
+- Paid apps are marked in the catalog.
+- If Setupwise is already running, starting it again brings the open window to the front.
+- Fixed: Setupwise crashed on start when the theme was set to "Light" or "Dark".
 
 ### Product features
 

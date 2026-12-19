@@ -21,7 +21,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-10 | [Detect apps that are still running during an update](#r-10-detect-apps-that-are-still-running-during-an-update) | M | step 1 done (0.3.0) |
 | R-11 | [One admin prompt per run (like UniGetUI)](#r-11-one-admin-prompt-per-run-like-unigetui) | L | open |
 | R-12 | [Optional Chocolatey support](#r-12-optional-chocolatey-support) | L | open |
-| R-13 | [Microsoft Store package](#r-13-microsoft-store-package) | L | step 1 done (MSIX build), Store submission open |
+| R-13 | [Microsoft Store package](#r-13-microsoft-store-package) | L | done, in the Store since November 2026 |
 | R-14 | [Optional auto-updater](#r-14-optional-auto-updater) | M | open |
 | R-15 | [Code signing](#r-15-code-signing) | M | open: SignPath Foundation declined (Dec 2026); Store + winget-pkgs |
 | R-16 | [License: GPL or MIT](#r-16-license-gpl-or-mit) | – | decision needed |
@@ -32,9 +32,9 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-21 | [Manage installed apps](#r-21-manage-installed-apps) | M | done (1.1.0) |
 | R-22 | [Log panel folds away when changing pages](#r-22-log-panel-folds-away-when-changing-pages) | S | done (1.1.0) |
 | R-23 | [Animated intro on the first start](#r-23-animated-intro-on-the-first-start) | M | done (1.1.0) |
-| R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | built, needs a test on Windows |
-| R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | built, tested on Windows 11; Windows 10 open |
-| R-26 | [Mark apps that cost money](#r-26-mark-apps-that-cost-money) | S | built, needs a test on Windows |
+| R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | done (1.2.0); some Windows tests open |
+| R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | done (1.2.0); test on Windows 10 open |
+| R-26 | [Mark apps that cost money](#r-26-mark-apps-that-cost-money) | S | done (1.2.0) |
 
 ---
 
@@ -201,9 +201,8 @@ the Store, Partner Center registration is free. Details, verified facts and the 
   real folder are read and changed there, so settings of an earlier installer version are picked up and shared.
   *Open log folder* opens the redirection target.
 
-**Step 2 – Store submission (open, maintainer):** account, name reservation, listing, age rating, submission – see
-the checklist in `docs/store.md`. The Store only accepts versions ≥ 1.0.0 (first number must not be 0), so the first
-submission is 1.0.0.
+**Step 2: Store submission (done):** Setupwise is in the Store since November 2026 (product id `9NX4ZQZ31PSJ`).
+Updates are submitted by hand, see the checklist in `docs/store.md`.
 
 Also worth it and much smaller: submit Setupwise to **winget-pkgs** itself (`winget install Setupwise`), which also
 enables R-14 via winget.
@@ -442,9 +441,14 @@ option of its own, off as well, only in the installer/zip build. Users who updat
 - Logic in Core with tests (`BackgroundOptions`, `BackgroundSchedule`, `UpdateNotifications`, `StartupArguments`,
   `Autostart`, `IcoFile`); the UI test covers the card, the settings and the notification rules with a fake notifier.
 
-**Needs a test on Windows:** icon, menu and notifications on Windows 10 and 11 (light/dark), start with Windows, an
-update of the installed app while it waits in the notification area (the installer closes it via the Restart
-Manager), and the Store build.
+**Tested on 2026-12-19** (Windows 11 build 26300, dark theme, build of `main`): the card with all switches off, closing
+to the notification area with the one-off notification, a second start, the hidden start with `--background`, the
+background check after two minutes (6 updates found, only the 5 unknown ones reported), and the `Run` value, which is
+written and removed with the switch. Windows holds notifications back while a fullscreen app runs.
+
+**Still open:** Windows 10, the menu of the icon, an actual sign-in with *Start with Windows*, the notification for
+finished installs, an update of the installed app while it waits in the notification area (the installer closes it via
+the Restart Manager), and the Store build.
 
 ## R-25 Windows tweaks in the Store build ("Tweaks light")
 
@@ -500,4 +504,5 @@ undid a tweak as before. **Still needs a test:** the links on Windows 10 and old
 
 **Limits:** apps found through the search that are not in the catalog have no mark, since winget does not report prices.
 
-**Open:** test on Windows (narrow window, long names, light and dark theme).
+**Tested on 2026-12-19** on Windows 11: narrowest window and dark theme in the app, long names and light theme in the UI
+test screenshots.
