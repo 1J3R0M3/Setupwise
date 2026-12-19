@@ -5,18 +5,16 @@ Guidance for Claude Code (and other AI assistants) working in this repository.
 ## Project
 
 **Setupwise** – a Windows desktop app that sets up a new PC: users pick apps from a curated
-catalog or profiles, and Setupwise installs/updates them via `winget`. The maintainer's direction: a mix of
-Chris Titus Tech's WinUtil (catalog categories, Windows tweaks) and UniGetUI (package management such as ignoring
-packages), but simple enough for normal users. Two builds from one branch: the installer/zip (full: tweaks, self-
-elevation, own update check) and the Microsoft Store MSIX (app installer only).
+catalog or profiles, and Setupwise installs/updates them via `winget`. The goal is a simple graphical way to install
+winget packages quickly: one window, plain language, sensible defaults, usable by people who have never heard of a
+package manager. The catalog categories and the Windows tweaks build on Chris Titus Tech's WinUtil; ignoring packages
+works like in UniGetUI. Credit both neutrally in public texts. Two builds from one branch: the installer/zip (full:
+tweaks, self-elevation, own update check) and the Microsoft Store MSIX (app installer only).
 
 - C# / .NET 10, WPF + [WPF-UI](https://github.com/lepoco/wpfui) 4.x (Fluent / Windows 11 look), MVVM with CommunityToolkit.Mvvm
 - License GPL-3.0-or-later, UI in English and German
-- Code signing (R-15): **SignPath Foundation declined** the application in December 2026 (not enough public visibility
-  yet: stars, forks, contributors, outside articles or discussions); reapplying later is welcome. Releases stay
-  unsigned; the SignPath steps in `release.yml` stay dormant until the repository variables are set. Free routes
-  today: Store MSIX (R-13) and winget-pkgs. Paid certificates and paid SignPath are out (no budget); Azure Artifact
-  Signing is not available to individuals in the EU. See `CODE_SIGNING.md`.
+- Code signing (R-15): releases are unsigned for now; the SignPath steps in `release.yml` stay dormant until the
+  repository variables are set. Other routes: Store MSIX (R-13) and winget-pkgs. See `CODE_SIGNING.md`.
 - `legacy/` holds the original PowerShell version; it is no longer developed
 
 ## Commands
@@ -57,7 +55,7 @@ If no .NET SDK is installed, install one into a temporary folder with
   `{loc:Tr Key}` in XAML, `Loc.T("Key")` / `Loc.F("Key", args)` in C#. Add new keys to **both** `en.json` and `de.json`
   with identical `{0}` placeholders – tests enforce this.
 - Every XAML file with `x:Class` needs a `.xaml.cs` that calls `InitializeComponent()` (a missing one compiles but
-  leaves the page empty – this happened once; a test now checks it).
+  leaves the page empty; a test checks it).
 - Pack URIs must name the assembly: `pack://application:,,,/Setupwise;component/...` (plain `/Assets/...` breaks in tests).
 - Use WPF-UI theme brushes via `DynamicResource` (e.g. `TextFillColorPrimaryBrush`, `CardBackgroundFillColorDefaultBrush`);
   icons are `SymbolRegular` names (e.g. `Folder24`). XAML resource keys and icon names are only checked at runtime –
@@ -66,7 +64,7 @@ If no .NET SDK is installed, install one into a temporary folder with
   that only exist on some pages (that produces binding errors and fails the UI test).
 - **winget facts must be verified, not recalled**: option names against the official docs
   (`MicrosoftDocs/windows-dev-docs` → `hub/package-manager/winget/*.md`), exit codes against
-  `microsoft/winget-cli` → `doc/windows/package-manager/winget/returnCodes.md`. (A wrong exit code from memory slipped in once.)
+  `microsoft/winget-cli` → `doc/windows/package-manager/winget/returnCodes.md`.
   The same goes for MSIX and Microsoft Store facts: check learn.microsoft.com and list the source in `docs/store.md`.
 - Tests and the UI test must not touch the real user profile: `SETUPWISE_DATA_DIR` overrides all data folders.
 - The UI test must not create the real `App` – WPF would run `App.OnStartup` (real settings, real winget).
@@ -89,8 +87,7 @@ with update notifications, off by default), vendor homepages (icons, can be disa
 
 ## Git and releases
 
-- **Branches:** `main` should always be tested and releasable. GitHub only blocks force pushes and deleting `main`;
-  the rest is this agreement (Claude pushes with the maintainer's admin token, so a server rule would not stop it):
+- **Branches:** `main` should always be tested and releasable:
   - **Code changes** go to a short-lived branch `feature/<topic>` or `fix/<topic>` (e.g. `feature/r11-elevation`),
     one requirement or fix each.
   - **Directly on `main`** is fine for docs, changelog, typos, comments, roadmap/board upkeep, release preparation
@@ -101,18 +98,21 @@ with update notifications, off by default), vendor homepages (icons, can be disa
   job attaches the installer as artifact `Setupwise-ci-N`) → the maintainer tests that installer on Windows → after
   their OK rebase onto `main` if needed, check CI is green, merge **locally** with `git merge --ff-only`, push `main`
   and delete the branch. Do not merge without the maintainer's OK, and say what still needs a test on Windows.
-- Commit identity in this repo: `1J3R0M3 <180740383+1J3R0M3@users.noreply.github.com>` (already set in the local
-  git config). Never commit with a real name or private e-mail address. Do not merge PRs via the GitHub UI/API
-  (that may use the account e-mail); apply Dependabot changes locally instead.
+- Use the commit identity from the local git config. Do not merge PRs via the GitHub UI/API; merge locally as
+  described above, and apply Dependabot changes locally too.
 - Release (directly on `main`): bump `VersionPrefix` in `Directory.Build.props`, move `[Unreleased]` in
   `CHANGELOG.md` to the new version, commit, `git tag -a vX.Y.Z -m "Setupwise X.Y.Z"`, push the tag. Betas: tag `vX.Y.Z-beta.N` on `main` (no version bump).
-  After a release, move its items on the [roadmap board](https://github.com/users/1J3R0M3/projects/1) to *Done*. `release.yml` checks that tag and version
+  After a release, move its items on the roadmap board to *Done*. `release.yml` checks that tag and version
   match, runs all tests, builds installer + portable zip + `SHA256SUMS.txt` and creates the GitHub release.
 - Dependabot PRs: apply the change locally on a branch and merge it the same way.
 - After pushing UI changes, download the `screenshots-*` artifact of the CI run and look at the pages.
 
-## Working with the maintainer
+## Testing on Windows
 
-- The maintainer writes in German; answer in German (code and docs stay English).
-- The maintainer tests on Windows; Claude usually works on Linux. Say clearly what could only be checked
-  via CI/screenshots and what still needs a real test on Windows (e.g. real winget installs).
+- Say clearly what could only be checked via CI/screenshots and what still needs a real test on Windows
+  (e.g. real winget installs).
+
+## Local notes
+
+Personal, non-public notes for AI assistants go into `CLAUDE.local.md` in the repository root. It is in `.gitignore`;
+never commit it.

@@ -18,3 +18,7 @@ Installationsprotokoll.txt
 
 # Worktrees of Claude Code helper agents
 .claude/worktrees/
+
+# Private notes for Claude Code (never commit)
+CLAUDE.local.md
+.claude/settings.local.json
