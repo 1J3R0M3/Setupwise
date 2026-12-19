@@ -54,6 +54,10 @@ If no .NET SDK is installed, install one into a temporary folder with
 - Code, comments, commit messages and docs in **English**. Every UI text goes through `Loc`:
   `{loc:Tr Key}` in XAML, `Loc.T("Key")` / `Loc.F("Key", args)` in C#. Add new keys to **both** `en.json` and `de.json`
   with identical `{0}` placeholders – tests enforce this.
+- **Writing style of UI texts:** plain and short, like a real Windows app. Say what happens, do not advertise: no
+  slogans, no "and more", no filler such as "just", "simply", "really". No en or em dashes as sentence connectors: use
+  a full stop, colon, comma or brackets (a test checks the string files). Buttons and status texts as short as
+  possible, descriptions one or two sentences. German uses "du". English and German say the same thing.
 - Every XAML file with `x:Class` needs a `.xaml.cs` that calls `InitializeComponent()` (a missing one compiles but
   leaves the page empty; a test checks it).
 - Pack URIs must name the assembly: `pack://application:,,,/Setupwise;component/...` (plain `/Assets/...` breaks in tests).

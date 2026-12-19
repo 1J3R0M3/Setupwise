@@ -56,6 +56,24 @@ public partial class LocalizationTests
         Assert.Empty(missing);
     }
 
+    // Writing rule (CLAUDE.md): no dashes as sentence connectors in UI texts; use a full stop, colon,
+    // comma or brackets instead.
+    [Fact]
+    public void Ui_texts_contain_no_dashes()
+    {
+        var problems = new List<string>();
+        foreach (var file in Directory.GetFiles(StringsDirectory, "*.json"))
+        {
+            var language = Path.GetFileNameWithoutExtension(file);
+            foreach (var (key, text) in Load(language))
+            {
+                if (text.Contains('\u2013') || text.Contains('\u2014')) problems.Add($"{language}: '{key}'");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
     private static Dictionary<string, string> Load(string language)
     {
         var json = File.ReadAllText(Path.Combine(StringsDirectory, $"{language}.json"));
