@@ -54,7 +54,7 @@
             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
             <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" Margin="0,1,0,0"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            <TextBlock Text="{loc:Tr Tweaks_Windows11Only}" FontSize="12" Margin="0,2,0,0"
+            <TextBlock Text="{loc:Tr Tweaks_Windows11Only}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                        Visibility="{Binding ShowsWindows11Hint, Converter={StaticResource BoolToVisibility}}" />
           </StackPanel>
