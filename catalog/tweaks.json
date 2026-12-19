@@ -363,6 +363,7 @@
       "category": "appearance",
       "source": "WPFToggleTaskbarSearch",
       "settingsUri": "ms-settings:taskbar",
+      "settingsWindows11Only": true,
       "name": {
         "en": "Hide the search box in the taskbar",
         "de": "Suchfeld in der Taskleiste ausblenden"
@@ -386,6 +387,7 @@
       "category": "appearance",
       "source": "WPFToggleTaskView",
       "settingsUri": "ms-settings:taskbar",
+      "settingsWindows11Only": true,
       "name": {
         "en": "Hide the Task View button",
         "de": "Taskansicht-Button ausblenden"

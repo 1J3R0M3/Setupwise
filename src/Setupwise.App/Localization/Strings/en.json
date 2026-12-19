@@ -360,7 +360,7 @@
   "Tweaks_FullVersionBanner": "Apply and undo all tweaks with one click: in the free full version of Setupwise with its own installer.",
   "Tweaks_OpenSettings": "Open in Windows Settings",
   "Tweaks_FullVersionOnly": "One click in the full version",
-  "Tweaks_Windows11Only": "This setting is only in Windows 11.",
+  "Tweaks_Windows11Only": "This setting is only on this page in Windows 11.",
   "Tour_Tweaks_Title": "Windows tweaks",
   "Tour_Tweaks_Text": "Here you adjust Windows with one click: less telemetry, file extensions visible, taskbar on the left and more. Every tweak can be undone.",
 

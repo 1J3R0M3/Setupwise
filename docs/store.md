@@ -284,8 +284,8 @@ Built as **R-25** (chosen 2026-12-19). The links in `catalog/tweaks.json`:
 | `file-extensions` | `ms-settings:developers` | Update and security → For developers | *File Explorer* section; on Windows 10: **test on Windows** | ✅ opens *System → Advanced*; the switch is one click further under *File Explorer* |
 | `hidden-files` | `ms-settings:developers` | Update and security → For developers | as above | ✅ as above |
 | `taskbar-left` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10 has no centred taskbar) | ✅ *Taskbar alignment* |
-| `taskbar-search` | `ms-settings:taskbar` | Personalization → Taskbar | | ✅ *Search* |
-| `task-view` | `ms-settings:taskbar` | Personalization → Taskbar | | ⚠️ no switch named *Task view*; probably renamed (German UI: *Aktive Anwendungen*) – not verified |
+| `taskbar-search` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10: right-click the taskbar) | ✅ *Search* |
+| `task-view` | `ms-settings:taskbar` | Personalization → Taskbar | **Windows 11 only** (Windows 10: right-click the taskbar) | ⚠️ no switch named *Task view*; probably renamed (German UI: *Aktive Anwendungen*) – not verified |
 | `end-task` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only** | ✅ *End task* on *System → Advanced* |
 | `long-paths` | `ms-settings:developers` | Update and security → For developers | **Windows 11 only**; added after the Windows test | ✅ *Enable long paths* on *System → Advanced*; since which Windows 11 version: not documented |
 | `sticky-keys` | `ms-settings:easeofaccess-keyboard` | Ease of access → Keyboard | shortcut for Sticky Keys | ✅ the shortcut is one click further under *Sticky keys* |
