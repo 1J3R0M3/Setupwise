@@ -94,6 +94,20 @@ Release files (installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) o
 | `installer/Setupwise.iss` | Inno Setup script. |
 | `legacy/` | The original PowerShell version (no longer developed). |
 
+### Two versions, one codebase
+
+There is one branch and one codebase for both versions. A build property decides which one you get:
+
+| Version | Build | Script |
+|---|---|---|
+| Full (installer and zip) | default | `scripts/Build-Release.ps1` |
+| Microsoft Store (MSIX) | `-p:SetupwiseFlavor=Store` | `scripts/Build-Msix.ps1` |
+
+To see the Store version on your PC: `dotnet run --project src/Setupwise.App -p:SetupwiseFlavor=Store`.
+What differs is decided in one place, `AppFeatures` in
+[`src/Setupwise.Core/Distribution`](src/Setupwise.Core/Distribution). Please add a switch there instead of checking the
+version elsewhere in the code. Background and limits of the Store version: [docs/store.md](docs/store.md).
+
 ### Your pull request
 
 1. Fork the repository and create a branch, for example `fix/search-crash`.

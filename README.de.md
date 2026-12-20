@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/1J3R0M3/Setupwise/releases/latest"><b>Download</b></a> ·
+  <a href="https://apps.microsoft.com/detail/9NX4ZQZ31PSJ"><b>Microsoft Store</b></a> ·
   <a href="#funktionen">Funktionen</a> ·
   <a href="#häufige-fragen">Häufige Fragen</a> ·
   <a href="README.md">English</a>
@@ -83,7 +84,8 @@ sich das pro Programm.
 Es gibt 19 Tweaks auf Basis von [WinUtil](https://github.com/ChrisTitusTech/winutil). Zum Beispiel Telemetrie und
 Bing-Ergebnisse im Startmenü abschalten, Dateiendungen anzeigen, die Taskleisten-Icons nach links holen oder
 *Task beenden* in die Taskleiste bringen. Setupwise zeigt, welche Tweaks schon aktiv sind, und legt auf Wunsch vorher
-einen Wiederherstellungspunkt an. Jeder Tweak lässt sich mit einem Klick rückgängig machen.
+einen Wiederherstellungspunkt an. Jeder Tweak lässt sich mit einem Klick rückgängig machen. Die
+[Version aus dem Microsoft Store](#herunterladen-und-installieren) zeigt nur ihren Zustand.
 
 <p align="center">
   <picture>
@@ -105,22 +107,44 @@ einen Wiederherstellungspunkt an. Jeder Tweak lässt sich mit einem Klick rückg
 
 ## Herunterladen und installieren
 
+Setupwise gibt es in zwei Versionen. Beide entstehen aus dem Code in diesem Repository und installieren Programme auf
+dieselbe Weise. Die Store-Version kann weniger, weil Store-Apps Windows-Einstellungen nur eingeschränkt ändern und
+nur eingeschränkt als Administrator laufen können.
+
+| | Vollversion (Installer oder ZIP) | Version aus dem Microsoft Store |
+|---|---|---|
+| Hier bekommst du sie | [GitHub-Releases](https://github.com/1J3R0M3/Setupwise/releases/latest) | [Microsoft Store](https://apps.microsoft.com/detail/9NX4ZQZ31PSJ) |
+| Programme aussuchen, installieren, aktualisieren | ja | ja, mit ein paar Programmen weniger im Katalog |
+| Windows-Tweaks | anwenden und rückgängig machen | zeigt den Zustand und öffnet die passende Seite der Windows-Einstellungen |
+| Setupwise als Administrator starten | ja | nein, Installer fragen trotzdem nach, wenn sie Adminrechte brauchen |
+| Mit Windows starten | ja, anfangs aus | nein |
+| Updates von Setupwise | meldet neue Versionen | installiert der Store |
+| Signiert | noch nicht | ja, von Microsoft |
+
+### Vollversion
+
 1. `Setupwise-x.y.z-Setup-x64.exe` aus dem [neuesten Release](https://github.com/1J3R0M3/Setupwise/releases/latest) herunterladen.
 2. Ausführen und dem Assistenten folgen. Adminrechte brauchst du dafür nicht.
 
 Wenn du nichts installieren willst, gibt es auf derselben Seite auch eine portable ZIP. Die läuft aus jedem Ordner.
 
+### Version aus dem Microsoft Store
+
+Öffne [Setupwise im Microsoft Store](https://apps.microsoft.com/detail/9NX4ZQZ31PSJ) und klick auf *Installieren*.
+
+### Voraussetzungen
+
 Du brauchst Windows 10 (ab 1809) oder Windows 11 auf x64 und den *App-Installer* aus dem Microsoft Store. Der ist auf
 aktuellen Windows-Versionen schon drauf. Fehlt er, zeigt dir Setupwise, wo du ihn bekommst.
 
 > [!NOTE]
-> Setupwise ist noch nicht signiert. Deshalb kann Windows SmartScreen beim ersten Start warnen.
+> Die Vollversion ist noch nicht signiert. Deshalb kann Windows SmartScreen beim ersten Start warnen.
 > Klick dann auf *Weitere Informationen* und *Trotzdem ausführen*. Wenn du den Download prüfen willst, vergleich ihn
 > mit `SHA256SUMS.txt` von der Release-Seite.
 
 ### Code signing policy
 
-Releases sind noch nicht signiert: Die SignPath Foundation hat unseren Antrag vorerst abgelehnt, weil Setupwise noch
+Die Releases auf GitHub sind noch nicht signiert: Die SignPath Foundation hat unseren Antrag vorerst abgelehnt, weil Setupwise noch
 zu wenig bekannt ist. Was später signiert wird, wer welche Rolle hat und wie Releases freigegeben werden, steht in
 [CODE_SIGNING.md](CODE_SIGNING.md) (auf Englisch). Die Datenschutzerklärung findest du in [PRIVACY.md](PRIVACY.md#datenschutzerklärung).
 
@@ -139,7 +163,7 @@ Herstellern. Keine Testversions-Fallen, keine Adware.
 <summary><b>Brauche ich Adminrechte?</b></summary>
 
 Für Setupwise selbst nicht. Manche Programme brauchen sie zum Installieren, dann fragt Windows ganz normal nach. Wenn
-du nicht mehrere Abfragen hintereinander willst, starte Setupwise direkt als Administrator (*Einstellungen → Erweitert*).
+du nicht mehrere Abfragen hintereinander willst, starte Setupwise direkt als Administrator (*Einstellungen → Erweitert*, nur in der Vollversion).
 </details>
 
 <details>
