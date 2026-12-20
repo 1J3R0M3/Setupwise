@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-20
+
+Setupwise is easier to use with a screen reader.
+
 ### Fixed
 - Screen readers now read what things are called: every switch, choice, text box and icon button has a name, and the
   navigation, app and tweak lists no longer read internal class names.
