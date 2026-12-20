@@ -1,0 +1,126 @@
+name: Microsoft Store
+
+# Microsoft Store submission (R-13, see docs/store.md "Updates through GitHub Actions").
+#   check   only reads: signs in and shows the state of the latest submission
+#   draft   uploads the MSIX of a release as a draft, with the release notes from docs/store-listing.md
+#   submit  sends the current draft to certification
+# release.yml runs "draft" for every release. "submit" is always started by hand.
+#
+# Needs the secrets AZURE_AD_TENANT_ID, AZURE_AD_APPLICATION_CLIENT_ID, AZURE_AD_APPLICATION_SECRET and SELLER_ID.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [check, draft, submit]
+        default: check
+      tag:
+        description: Release tag, only for "draft" (e.g. v1.2.1)
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      action:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+    secrets:
+      AZURE_AD_TENANT_ID:
+        required: true
+      AZURE_AD_APPLICATION_CLIENT_ID:
+        required: true
+      AZURE_AD_APPLICATION_SECRET:
+        required: true
+      SELLER_ID:
+        required: true
+
+permissions:
+  contents: read
+  actions: read   # the MSIX is an artifact of the release run
+
+concurrency:
+  group: microsoft-store
+
+env:
+  PRODUCT_ID: 9NX4ZQZ31PSJ
+
+jobs:
+  store:
+    name: Store (${{ inputs.action }})
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the MSIX of the release
+        if: inputs.action == 'draft'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw "'$env:TAG' is not a release tag such as v1.2.1" }
+          $run = gh run list --workflow release.yml --branch $env:TAG --limit 1 --json databaseId --jq '.[0].databaseId'
+          if (-not $run) { throw "No release run found for $env:TAG" }
+          gh run download $run --name "Setupwise-msix-$env:TAG" --dir artifacts/store
+          if ($LASTEXITCODE -ne 0) { throw "The MSIX of $env:TAG could not be downloaded (artifacts are kept for 90 days)" }
+
+      # Fails before anything in the Store changes if the release notes are still those of another version
+      - name: Check the release notes
+        if: inputs.action == 'draft'
+        env:
+          TAG: ${{ inputs.tag }}
+        run: ./scripts/Set-StoreReleaseNotes.ps1 -Version $env:TAG.TrimStart('v')
+
+      - uses: microsoft/microsoft-store-apppublisher@v1.4
+        with:
+          version: v0.4.5
+
+      - name: Sign in
+        env:
+          TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+          SELLER_ID: ${{ secrets.SELLER_ID }}
+        run: >-
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID
+          --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+
+      - name: Show the latest submission
+        if: inputs.action == 'check'
+        run: msstore submission status $env:PRODUCT_ID
+
+      # Replaces an existing draft; the new one starts as a copy of the published submission
+      - name: Upload the draft
+        if: inputs.action == 'draft'
+        run: |
+          $msix = @(Get-ChildItem artifacts/store -Filter *.msix)
+          if ($msix.Count -ne 1) { throw "Expected one MSIX, found $($msix.Count)" }
+          msstore publish $msix[0].FullName --appId $env:PRODUCT_ID --noCommit --replacePackages --uploadTimeout 600
+
+      - name: Set the release notes
+        if: inputs.action == 'draft'
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          # The runner's console is not UTF-8 by default, which would break umlauts in the listing
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $file = Join-Path $env:RUNNER_TEMP 'submission.json'
+          msstore submission get $env:PRODUCT_ID | Set-Content $file -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'The draft could not be read' }
+          ./scripts/Set-StoreReleaseNotes.ps1 -Version $env:TAG.TrimStart('v') -SubmissionFile $file
+          msstore submission updateMetadata $env:PRODUCT_ID --payload $file | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'The release notes could not be saved' }
+          "Draft for $env:TAG is in Partner Center. To submit it, run this workflow with the action ""submit""." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Submit the draft
+        if: inputs.action == 'submit'
+        run: |
+          msstore submission publish $env:PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) { throw 'The draft could not be submitted' }
+          msstore submission poll $env:PRODUCT_ID

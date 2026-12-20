@@ -202,7 +202,8 @@ the Store, Partner Center registration is free. Details, verified facts and the 
   *Open log folder* opens the redirection target.
 
 **Step 2: Store submission (done):** Setupwise is in the Store since November 2026 (product id `9NX4ZQZ31PSJ`).
-Updates are submitted by hand, see the checklist in `docs/store.md`.
+Each release uploads its MSIX as a draft (`store.yml`), submitting it is a manual step; see
+[Updates through GitHub Actions](store.md#updates-through-github-actions).
 
 Also worth it and much smaller: submit Setupwise to **winget-pkgs** itself (`winget install Setupwise`), which also
 enables R-14 via winget.

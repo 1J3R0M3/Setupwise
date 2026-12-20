@@ -155,8 +155,8 @@ jobs:
           gh release create '${{ github.ref_name }}' (Get-ChildItem artifacts/dist -File).FullName `
             --title "Setupwise $version" --notes-file release-notes.md @flags
 
-  # The MSIX is uploaded to Partner Center by hand and is not a release asset: it is unsigned until the Store signs
-  # it, so users could not install it from GitHub anyway.
+  # The MSIX is not a release asset: it is unsigned until the Store signs it, so users could not install it from
+  # GitHub anyway. The store job below uploads it to Partner Center.
   msix:
     name: Store package (MSIX)
     needs: release
@@ -177,3 +177,21 @@ jobs:
           path: artifacts/msix/*.msix
           if-no-files-found: error
           retention-days: 90
+
+  # Draft only: the maintainer submits it by running store.yml with the action "submit". No Store drafts for betas.
+  store:
+    name: Store draft
+    needs: msix
+    if: ${{ !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/store.yml
+    with:
+      action: draft
+      tag: ${{ github.ref_name }}
+    secrets:
+      AZURE_AD_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+      AZURE_AD_APPLICATION_CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+      AZURE_AD_APPLICATION_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+      SELLER_ID: ${{ secrets.SELLER_ID }}

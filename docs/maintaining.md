@@ -41,7 +41,11 @@ build, and installer and MSIX builds on Windows.
 - **After a release:** move its items on the roadmap board to *Done*.
 - **Release workflow (`.github/workflows/release.yml`):** triggers on tag `v*.*.*`; checks that tag and version match,
   runs all tests, builds installer + portable zip + `SHA256SUMS.txt` and creates the GitHub release (MSIX only as
-  workflow artifact).
+  workflow artifact). Then it uploads the MSIX to Partner Center as a draft (not for betas).
+- **Microsoft Store:** before tagging, put the new version into *What's new in this version* in
+  `docs/store-listing.md` (both languages, first line `Version X.Y.Z:`), otherwise the draft job fails. After the
+  release, run the workflow *Microsoft Store* with the action `submit`. See `docs/store.md`, Updates through GitHub
+  Actions.
 
 ### Local packaging scripts
 

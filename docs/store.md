@@ -376,6 +376,30 @@ These steps need the maintainer's account and cannot be done by Claude.
      no elevation; how to test (pick an app, *Install*).
 6. **Submit for certification** and tell Claude the result. When the app is live: R-13 → done, roadmap board → *Done*.
 
+## Updates through GitHub Actions
+
+`.github/workflows/store.yml` uses Microsoft's [Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview)
+(`msstore`). The first submission had to be made by hand; updates can go through the API.
+
+| Action | What it does | Started by |
+|---|---|---|
+| `check` | Signs in and shows the state of the latest submission. Changes nothing. | by hand |
+| `draft` | Uploads the MSIX of a release (artifact of its `release.yml` run, kept for 90 days) as a draft and sets *What's new in this version* from `store-listing.md`. | every release except betas, or by hand with the tag |
+| `submit` | Sends the current draft to certification. | always by hand |
+
+- **A new draft replaces an existing one**, including one started in Partner Center. It begins as a copy of the last
+  published submission and contains only the new package.
+- **Do not edit the draft in Partner Center.** Microsoft: a submission created through the API can no longer be changed
+  or committed through the API after that, and may end in an error state (then delete it and run `draft` again).
+- Only the release notes are taken from `store-listing.md`. Other changes to the listing (description, screenshots)
+  need a submission of their own in Partner Center.
+- The draft job stops before it touches the Store if the release notes belong to another version. Correct them on
+  `main` and run `draft` by hand with the tag.
+- **Secrets:** `AZURE_AD_TENANT_ID`, `AZURE_AD_APPLICATION_CLIENT_ID`, `AZURE_AD_APPLICATION_SECRET`, `SELLER_ID`. They
+  belong to an app in a Microsoft Entra tenant that is linked in Partner Center (Account settings → Tenants) and has the
+  *Manager* role there (User management → Microsoft Entra applications). An individual developer account can link a
+  tenant (done 2026-12-20). If signing in fails, check whether the key has expired and add a new one there.
+
 ## Only testable on Windows or in Partner Center
 
 **Checked on 2026-10-31** (Windows 11, CI build `0.3.0-ci.18`, registered with `Add-AppxPackage -Register`, no
@@ -420,6 +444,9 @@ New log files landed in the existing real `%LOCALAPPDATA%\Setupwise\Logs`.
 - [Store listing info](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info) – *What's new in this version* (formerly *Release notes*): per language, max. 1500 characters, leave empty on the first submission; texts per release in `store-listing.md`
 - [Create an app submission](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/create-app-submission), [Screenshots and images](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images)
 - [Add-AppxPackage](https://learn.microsoft.com/powershell/module/appx/add-appxpackage) – `-Register`
+- Store updates (2026-12-20): [GitHub Actions for the Store](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/github-actions),
+  [submission API](https://learn.microsoft.com/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services) – prerequisites, no edits in Partner Center; options checked in the source of
+  [msstore-cli 0.4.5](https://github.com/microsoft/msstore-cli/tree/v0.4.5) (`--noCommit`, `--replacePackages`, `--payload`)
 - R-25 research (2026-12-19):
   - [MSI/EXE app package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/app-package-requirements), [Upload MSI/EXE packages](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/upload-app-packages) – signing, versioned URL, silent install
   - [Flexible virtualization](https://learn.microsoft.com/windows/msix/desktop/flexible-virtualization), [desktop6:RegistryWriteVirtualization](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-desktop6-registrywritevirtualization), [virtualization:ExcludedKeys](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-virtualization-excludedkeys)
