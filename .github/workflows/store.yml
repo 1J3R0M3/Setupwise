@@ -1,10 +1,11 @@
 name: Microsoft Store
 
 # Microsoft Store submission (R-13, see docs/store.md "Updates through GitHub Actions").
-#   check   only reads: signs in and shows the state of the latest submission
+#   check   only reads: signs in and shows the state of the latest submission and what is possible now
 #   draft   uploads the MSIX of a release as a draft, with the release notes from docs/store-listing.md
 #   submit  sends the current draft to certification
 # release.yml runs "draft" for every release. "submit" is always started by hand.
+# "draft" stops without changing anything while Microsoft is still working on an earlier submission.
 #
 # Needs the secrets AZURE_AD_TENANT_ID, AZURE_AD_APPLICATION_CLIENT_ID, AZURE_AD_APPLICATION_SECRET and SELLER_ID.
 
@@ -91,9 +92,13 @@ jobs:
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID
           --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
 
-      - name: Show the latest submission
-        if: inputs.action == 'check'
-        run: msstore submission status $env:PRODUCT_ID
+      # Publishing deletes a pending submission, so never go on while Microsoft is still working on one
+      - name: Check the latest submission
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'latest.json'
+          msstore submission get $env:PRODUCT_ID | Set-Content $file -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'The latest submission could not be read' }
+          ./scripts/Assert-StoreSubmission.ps1 -Action '${{ inputs.action }}' -SubmissionFile $file
 
       # Replaces an existing draft; the new one starts as a copy of the published submission
       - name: Upload the draft

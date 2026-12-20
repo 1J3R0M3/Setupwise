@@ -383,10 +383,13 @@ These steps need the maintainer's account and cannot be done by Claude.
 
 | Action | What it does | Started by |
 |---|---|---|
-| `check` | Signs in and shows the state of the latest submission. Changes nothing. | by hand |
+| `check` | Signs in, shows the state of the latest submission and whether `draft` and `submit` are possible. Changes nothing. | by hand |
 | `draft` | Uploads the MSIX of a release (artifact of its `release.yml` run, kept for 90 days) as a draft and sets *What's new in this version* from `store-listing.md`. | every release except betas, or by hand with the tag |
 | `submit` | Sends the current draft to certification. | always by hand |
 
+- **While Microsoft is still working on a submission**, `draft` stops without changing anything, because the CLI would
+  delete the pending submission first. The GitHub release is not affected; run `draft` by hand with the tag once the
+  earlier version is published. `submit` only runs if there is a draft. Checked by `scripts/Assert-StoreSubmission.ps1`.
 - **A new draft replaces an existing one**, including one started in Partner Center. It begins as a copy of the last
   published submission and contains only the new package.
 - **Do not edit the draft in Partner Center.** Microsoft: a submission created through the API can no longer be changed
@@ -446,7 +449,7 @@ New log files landed in the existing real `%LOCALAPPDATA%\Setupwise\Logs`.
 - [Add-AppxPackage](https://learn.microsoft.com/powershell/module/appx/add-appxpackage) – `-Register`
 - Store updates (2026-12-20): [GitHub Actions for the Store](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/github-actions),
   [submission API](https://learn.microsoft.com/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services) – prerequisites, no edits in Partner Center; options checked in the source of
-  [msstore-cli 0.4.5](https://github.com/microsoft/msstore-cli/tree/v0.4.5) (`--noCommit`, `--replacePackages`, `--payload`)
+  [msstore-cli 0.4.5](https://github.com/microsoft/msstore-cli/tree/v0.4.5) (`--noCommit`, `--replacePackages`, `--payload`), [status values](https://learn.microsoft.com/windows/uwp/monetize/get-status-for-an-app-submission)
 - R-25 research (2026-12-19):
   - [MSI/EXE app package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/app-package-requirements), [Upload MSI/EXE packages](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/upload-app-packages) – signing, versioned URL, silent install
   - [Flexible virtualization](https://learn.microsoft.com/windows/msix/desktop/flexible-virtualization), [desktop6:RegistryWriteVirtualization](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-desktop6-registrywritevirtualization), [virtualization:ExcludedKeys](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-virtualization-excludedkeys)

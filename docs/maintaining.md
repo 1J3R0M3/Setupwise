@@ -44,8 +44,9 @@ build, and installer and MSIX builds on Windows.
   workflow artifact). Then it uploads the MSIX to Partner Center as a draft (not for betas).
 - **Microsoft Store:** before tagging, put the new version into *What's new in this version* in
   `docs/store-listing.md` (both languages, first line `Version X.Y.Z:`), otherwise the draft job fails. After the
-  release, run the workflow *Microsoft Store* with the action `submit`. See `docs/store.md`, Updates through GitHub
-  Actions.
+  release, run the workflow *Microsoft Store* with the action `submit`. If the Store is still certifying an earlier
+  version, the draft job fails on purpose: run `draft` by hand with the tag later. See `docs/store.md`, Updates
+  through GitHub Actions.
 
 ### Local packaging scripts
 
