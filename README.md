@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/1J3R0M3/Setupwise/releases/latest"><b>Download</b></a> ·
+  <a href="https://apps.microsoft.com/detail/9NX4ZQZ31PSJ"><b>Microsoft Store</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="README.de.md">Deutsch</a>
@@ -79,7 +80,7 @@ how it installs (silently or with the installer's own wizard). Setupwise remembe
 There are 19 tweaks based on [WinUtil](https://github.com/ChrisTitusTech/winutil). For example turning off telemetry
 and Bing results in the Start menu, showing file extensions, moving the taskbar icons to the left or adding
 *End task* to the taskbar. Setupwise shows which ones are already active and can create a restore point first.
-Every tweak can be undone with one click.
+Every tweak can be undone with one click. The [Microsoft Store version](#download-and-install) only shows their state.
 
 <p align="center">
   <picture>
@@ -101,22 +102,44 @@ Every tweak can be undone with one click.
 
 ## Download and install
 
+Setupwise comes in two versions. Both are built from the code in this repository and install apps the same way. The
+Store version has fewer features, because Store apps are limited in changing Windows settings and in running as
+administrator.
+
+| | Full version (installer or zip) | Microsoft Store version |
+|---|---|---|
+| Get it from | [GitHub releases](https://github.com/1J3R0M3/Setupwise/releases/latest) | [Microsoft Store](https://apps.microsoft.com/detail/9NX4ZQZ31PSJ) |
+| Pick, install and update apps | yes | yes, with a few apps fewer in the catalog |
+| Windows tweaks | apply and undo | shows their state and opens the matching page in Windows Settings |
+| Start Setupwise as administrator | yes | no, installers still ask when they need it |
+| Start with Windows | yes, off by default | no |
+| Updates of Setupwise | tells you about new versions | installed by the Store |
+| Signed | not yet | yes, by Microsoft |
+
+### Full version
+
 1. Download `Setupwise-x.y.z-Setup-x64.exe` from the [latest release](https://github.com/1J3R0M3/Setupwise/releases/latest).
 2. Run it and follow the wizard. You don't need admin rights.
 
 If you'd rather not install anything, there's also a portable zip on the same page. It runs from any folder.
 
+### Microsoft Store version
+
+Open [Setupwise in the Microsoft Store](https://apps.microsoft.com/detail/9NX4ZQZ31PSJ) and click *Install*.
+
+### Requirements
+
 You need Windows 10 (1809 or later) or Windows 11 on x64, and *App Installer* from the Microsoft Store. It comes
 preinstalled on current Windows versions. If it's missing, Setupwise tells you where to get it.
 
 > [!NOTE]
-> Setupwise isn't code-signed yet, so Windows SmartScreen may show a warning the first time you run
+> The full version isn't code-signed yet, so Windows SmartScreen may show a warning the first time you run
 > Setupwise. Click *More info* and then *Run anyway*. If you want to check the download, compare it with
 > `SHA256SUMS.txt` on the release page.
 
 ### Code signing policy
 
-Releases aren't signed yet: SignPath Foundation declined our application for now, because Setupwise is still too
+Releases on GitHub aren't signed yet: SignPath Foundation declined our application for now, because Setupwise is still too
 little known. What will be signed, who does what and how releases are approved is in [CODE_SIGNING.md](CODE_SIGNING.md).
 The privacy policy is in [PRIVACY.md](PRIVACY.md).
 
@@ -135,7 +158,7 @@ adware.
 <summary><b>Do I need admin rights?</b></summary>
 
 Not for Setupwise itself. Some apps need them to install, and Windows then asks with its usual prompt. If you don't
-want several prompts in a row, start Setupwise as administrator (*Settings → Advanced*).
+want several prompts in a row, start Setupwise as administrator (*Settings → Advanced*, full version only).
 </details>
 
 <details>
