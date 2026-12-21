@@ -411,7 +411,7 @@ public sealed partial class MainViewModel : ObservableObject, IPackageActions
         var kind = item.LastKind is OperationKind.Uninstall or OperationKind.Repair && item.Status == PackageStatus.Failed
             ? item.LastKind.Value
             : item.Kind;
-        AppLog.Write($"Retrying {item.Name} ({item.Id}): {kind}, {variant}");
+        AppLog.Write($"Running {item.Name} ({item.Id}) once with extra options: {kind}, {variant}");
         await RunQueueAsync([new(item, kind)], i => RetryVariants.Apply(OptionsFor(i), variant));
     }
 

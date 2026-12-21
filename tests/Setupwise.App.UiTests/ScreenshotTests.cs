@@ -279,6 +279,16 @@ public class ScreenshotTests
         Assert.NotNull(settings.LastUpdateCheck);
         vm.Background.NotifyUpdates = false;
 
+        // Right-click menu: an update with its one-off options, an app that failed, an app that is not installed.
+        var update = firefox;
+        update.Status = PackageStatus.None;
+        Assert.True(update.HasUpdate);
+        var notInstalled = store.Find("Zoom.Zoom")!;
+        Assert.False(notInstalled.IsInstalled);
+        SaveContextMenu(window, update, Loc.T("Menu_UpdateWith"), $"{language}-{theme.ToString().ToLowerInvariant()}-zc-menu-update");
+        SaveContextMenu(window, sevenZip, Loc.T("Menu_Retry"), $"{language}-{theme.ToString().ToLowerInvariant()}-zc-menu-failed");
+        SaveContextMenu(window, notInstalled, Loc.T("Menu_Remember"), $"{language}-{theme.ToString().ToLowerInvariant()}-zc-menu-remember");
+
         // Installed apps (R-21): filter, then uninstall one (the confirmation is answered with yes).
         vm.Confirm = (_, _, _) => Task.FromResult(true);
         vm.SelectedNav = vm.NavItems.First(n => n.Page == vm.Installed);
@@ -312,6 +322,25 @@ public class ScreenshotTests
         window.Close();
     }
 
+    /// <summary>Opens the app's right-click menu and one of its submenus, and saves both.</summary>
+    private static void SaveContextMenu(Window window, PackageItem item, string submenu, string name)
+    {
+        var menu = new ContextMenu { PlacementTarget = window, Placement = System.Windows.Controls.Primitives.PlacementMode.Center };
+        Assert.True(PackageContextMenu.Fill(menu, item));
+        menu.IsOpen = true;
+        Pump();
+        SaveElement(menu, name);
+
+        var parent = menu.Items.OfType<System.Windows.Controls.MenuItem>().Single(m => Equals(m.Header, submenu));
+        parent.IsSubmenuOpen = true;
+        Pump();
+        var popup = FindDescendants<System.Windows.Controls.Primitives.Popup>(parent).First();
+        SaveElement((FrameworkElement)popup.Child, name + "-sub");
+        parent.IsSubmenuOpen = false;
+        menu.IsOpen = false;
+        Pump();
+    }
+
     /// <summary>Saves the window content, or with <paramref name="full"/> the whole scrollable page.</summary>
     private static void Save(Window window, string name, bool full)
     {
@@ -325,7 +354,11 @@ public class ScreenshotTests
             if (scroll?.Content is not FrameworkElement content) return; // page fits on screen
             target = content;
         }
+        SaveElement(target, name);
+    }
 
+    private static void SaveElement(FrameworkElement target, string name)
+    {
         var width = Math.Max(1, (int)Math.Ceiling(target.ActualWidth));
         var height = Math.Max(1, (int)Math.Ceiling(target.ActualHeight));
         var visual = new DrawingVisual();

@@ -65,7 +65,10 @@ public sealed record AppInstallChoice
     }
 }
 
-/// <summary>One-off extras for retrying an app that failed – the options that are only needed when something goes wrong.</summary>
+/// <summary>
+/// One-off extras for a single run of an app: chosen in its context menu ("Install with options", "Try again"),
+/// never stored. Remembered per-app choices are <see cref="AppInstallChoice"/>.
+/// </summary>
 public enum RetryVariant
 {
     /// <summary>Same options again.</summary>
@@ -81,6 +84,10 @@ public enum RetryVariant
     /// when the vendor replaced the installer before the catalog caught up. Needs InstallerHashOverride enabled.
     /// </summary>
     IgnoreSecurityHash,
+    /// <summary>Install only for the current user this time (--scope user).</summary>
+    UserScope,
+    /// <summary>Install for all users this time (--scope machine).</summary>
+    MachineScope,
 }
 
 public static class RetryVariants
@@ -94,6 +101,8 @@ public static class RetryVariants
             RetryVariant.SkipDependencies => options with { SkipDependencies = true },
             RetryVariant.Interactive => options with { Mode = InstallMode.Interactive },
             RetryVariant.IgnoreSecurityHash => options with { IgnoreSecurityHash = true },
+            RetryVariant.UserScope => options with { Scope = InstallScope.User },
+            RetryVariant.MachineScope => options with { Scope = InstallScope.Machine },
             _ => options,
         };
     }

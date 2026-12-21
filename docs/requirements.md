@@ -35,6 +35,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | done (1.2.0); some Windows tests open |
 | R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | done (1.2.0); test on Windows 10 open |
 | R-26 | [Mark apps that cost money](#r-26-mark-apps-that-cost-money) | S | done (1.2.0) |
+| R-27 | [One-off options in the context menu again](#r-27-one-off-options-in-the-context-menu-again) | S | done (unreleased) |
 
 ---
 
@@ -507,3 +508,20 @@ undid a tweak as before. **Still needs a test:** the links on Windows 10 and old
 
 **Tested on 2026-12-19** on Windows 11: narrowest window and dark theme in the app, long names and light theme in the UI
 test screenshots.
+
+## R-27 One-off options in the context menu again
+
+**Wanted (maintainer, 2026-12-21):** skipping the hash check and `--force` should be in the right-click menu, not only
+after a failure. Ticking an installation mode in the menu instead of running it right away felt unintuitive.
+
+**Built:**
+
+- *Install with options* / *Update with options* in the context menu (not for a failed app, which has *Try again*):
+  with the installer wizard, only for me, for all users, without hash check (`--ignore-security-hash`), force
+  (`--force`), without dependencies (`--skip-dependencies`). Each entry runs right away, for this one run only; nothing
+  is stored. This brings back the one-off submenu that R-20 had replaced.
+- The per-app choice from R-20 stays, but in one submenu *Remember for this app* with the headings *Install for* and
+  *Installation mode*, so the ticks clearly mean "kept". The top-level *Update without hash check* moved into the new
+  submenu.
+- *Try again* also offers *only for me* / *for all users* for a failed install or update.
+- The UI test opens the menu of an update, a failed app and an app that is not installed, and saves screenshots.

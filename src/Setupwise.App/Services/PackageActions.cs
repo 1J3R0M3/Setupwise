@@ -16,8 +16,8 @@ public interface IPackageActions
     Task RunNowAsync(PackageItem item);
 
     /// <summary>
-    /// Runs what was last done for this app again with one extra option (after a failure, or an update without hash
-    /// check).
+    /// Installs or updates the app right away with one extra option for this run only ("Install with options"), or
+    /// after a failure runs what failed again with it ("Try again").
     /// </summary>
     Task RetryAsync(PackageItem item, RetryVariant variant);
 

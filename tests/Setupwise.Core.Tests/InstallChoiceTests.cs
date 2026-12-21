@@ -53,6 +53,20 @@ public class InstallChoiceTests
         Assert.Contains("--ignore-security-hash", Setupwise.Core.Winget.WingetArguments.Operation("Vendor.App", OperationKind.Upgrade, options));
     }
 
+    [Theory]
+    [InlineData(RetryVariant.UserScope, InstallScope.User, "user")]
+    [InlineData(RetryVariant.MachineScope, InstallScope.Machine, "machine")]
+    public void A_one_off_scope_overrides_the_settings_and_the_choice(RetryVariant variant, InstallScope scope, string argument)
+    {
+        var choice = new AppInstallChoice { Scope = InstallScope.User == scope ? InstallScope.Machine : InstallScope.User };
+        var options = RetryVariants.Apply(choice.ApplyTo(Settings), variant);
+
+        Assert.Equal(scope, options.Scope);
+        Assert.False(options.Force);
+        var args = Setupwise.Core.Winget.WingetArguments.Operation("Vendor.App", OperationKind.Install, options).ToList();
+        Assert.Equal(argument, args[args.IndexOf("--scope") + 1]);
+    }
+
     [Fact]
     public void Retry_keeps_the_choice_of_the_app()
     {
