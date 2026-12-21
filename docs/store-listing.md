@@ -38,9 +38,10 @@ Setupwise ist kostenlos und quelloffen (GPL-3.0), ohne Werbung, ohne Konto und o
 
 ### Neuigkeiten in dieser Version (max. 1500 Zeichen, beim ersten Einreichen leer lassen)
 
-Version 1.2.1:
-- Besser mit Sprachausgabe nutzbar: Programme wie die Windows-Sprachausgabe lesen jetzt die Namen aller Schalter, Auswahl- und Textfelder und Symbolschaltflächen vor.
-- Behoben: In der Navigation und in den Listen der Programme und Tweaks las die Sprachausgabe interne Bezeichnungen statt der Namen vor.
+Version 1.2.2:
+- Rechtsklick auf ein Programm: „Installieren mit Optionen“ bzw. „Aktualisieren mit Optionen“ startet sofort, wahlweise mit Installer-Assistent, nur für dich, für alle Benutzer, ohne Hash-Prüfung, erzwungen oder ohne Abhängigkeiten. Das gilt nur für diesen einen Lauf.
+- Was sich Setupwise für ein Programm merkt (für wen, Installationsmodus), steht jetzt gesammelt unter „Für dieses Programm merken“.
+- Die Startseite nutzt die ganze Breite eines großen oder maximierten Fensters.
 
 ### Produktfeatures
 
@@ -130,9 +131,10 @@ Setupwise is free and open source (GPL-3.0), with no ads, no account and no tele
 
 ### What's new in this version (max. 1500 characters, leave empty on the first submission)
 
-Version 1.2.1:
-- Easier to use with a screen reader: programs such as Windows Narrator now read the names of all switches, choices, text boxes and icon buttons.
-- Fixed: in the navigation and in the lists of apps and tweaks, screen readers read internal names instead of the real ones.
+Version 1.2.2:
+- Right-click an app: "Install with options" or "Update with options" starts right away, with the installer wizard, only for you, for all users, without hash check, forced or without dependencies. This applies to that one run only.
+- What Setupwise remembers for an app (who gets it, installation mode) is now in one place, "Remember for this app".
+- The start page uses the whole width of a large or maximized window.
 
 ### Product features
 
