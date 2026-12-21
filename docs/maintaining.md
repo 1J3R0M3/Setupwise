@@ -35,6 +35,9 @@ build, and installer and MSIX builds on Windows.
 
 - **Release (directly on `main`):** bump `VersionPrefix` in `Directory.Build.props`, move `[Unreleased]` in
   `CHANGELOG.md` to the new version, commit, `git tag -a vX.Y.Z -m "Setupwise X.Y.Z"`, push the tag.
+- **Screenshots:** if the UI changed, run `./scripts/Update-Screenshots.ps1` (Windows) before the release, look at the
+  changed images in `docs/screenshots` (README) and `docs/store-screenshots` (Store) and commit them. A warning names
+  apps whose icon could not be loaded.
 - **Betas:** tag `vX.Y.Z-beta.N` on `main` (no version bump).
 - **Maintenance branches:** `release/X.Y.x` only when a fix for an older release is needed while `main` moved on;
   created from the tag.

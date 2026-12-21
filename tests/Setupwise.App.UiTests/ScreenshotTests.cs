@@ -27,17 +27,23 @@ namespace Setupwise.App.UiTests;
 /// Starts the real main window with fake data, opens every page and saves a PNG of it.
 /// Fails on any exception while building a page (e.g. broken XAML) and on any binding error.
 /// </summary>
-public class ScreenshotTests
+public partial class ScreenshotTests
 {
     private static readonly string OutputDirectory = Path.Combine(RepositoryRoot(), "artifacts", "screenshots");
 
     [Fact]
     public void Render_every_page_in_both_languages_and_themes()
     {
+        Assert.SkipWhen(UpdatesListingImages, "Only the listing images are rendered."); // one WPF Application per process
+        RunOnUiThread(RenderAll);
+    }
+
+    private static void RunOnUiThread(Action action)
+    {
         Exception? failure = null;
         var thread = new Thread(() =>
         {
-            try { RenderAll(); }
+            try { action(); }
             catch (Exception ex) { failure = ex; }
         });
         thread.SetApartmentState(ApartmentState.STA);
@@ -52,12 +58,31 @@ public class ScreenshotTests
         // Keep settings, logs and own categories of the test away from the real user profile.
         Environment.SetEnvironmentVariable("SETUPWISE_DATA_DIR", Directory.CreateTempSubdirectory("setupwise-ui-").FullName);
         Directory.CreateDirectory(OutputDirectory);
-        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var app = CreateApplication();
+        var bindingErrors = ListenForBindingErrors();
 
-        var bindingErrors = new CollectingListener();
+        CheckThemeSwitching();
+        RenderRun(app, "de", ApplicationTheme.Light);
+        RenderRun(app, "en", ApplicationTheme.Dark);
+
+        var errors = bindingErrors.Messages.Distinct().Order().ToList();
+        File.WriteAllLines(Path.Combine(OutputDirectory, "binding-errors.txt"), errors);
+        if (errors.Count > 0)
+            throw new InvalidOperationException($"{errors.Count} binding error(s), see binding-errors.txt:\n{string.Join('\n', errors.Take(5))}");
+    }
+
+    private static CollectingListener ListenForBindingErrors()
+    {
+        var listener = new CollectingListener();
         PresentationTraceSources.Refresh();
-        PresentationTraceSources.DataBindingSource.Listeners.Add(bindingErrors);
+        PresentationTraceSources.DataBindingSource.Listeners.Add(listener);
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        return listener;
+    }
+
+    private static Application CreateApplication()
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
 
         // Not "new App()": WPF would run App.OnStartup (real settings, real winget, system
         // language and theme) as soon as the dispatcher runs. Only the resources are needed.
@@ -68,15 +93,7 @@ public class ScreenshotTests
         {
             Source = new Uri("pack://application:,,,/Setupwise;component/Styles/Controls.xaml", UriKind.Absolute),
         });
-
-        CheckThemeSwitching();
-        RenderRun(app, "de", ApplicationTheme.Light);
-        RenderRun(app, "en", ApplicationTheme.Dark);
-
-        var errors = bindingErrors.Messages.Distinct().Order().ToList();
-        File.WriteAllLines(Path.Combine(OutputDirectory, "binding-errors.txt"), errors);
-        if (errors.Count > 0)
-            throw new InvalidOperationException($"{errors.Count} binding error(s), see binding-errors.txt:\n{string.Join('\n', errors.Take(5))}");
+        return app;
     }
 
     /// <summary>
@@ -357,7 +374,10 @@ public class ScreenshotTests
         SaveElement(target, name);
     }
 
-    private static void SaveElement(FrameworkElement target, string name)
+    private static void SaveElement(FrameworkElement target, string name) =>
+        SavePng(target, Path.Combine(OutputDirectory, name + ".png"), scale: 1);
+
+    private static void SavePng(FrameworkElement target, string path, double scale)
     {
         var width = Math.Max(1, (int)Math.Ceiling(target.ActualWidth));
         var height = Math.Max(1, (int)Math.Ceiling(target.ActualHeight));
@@ -370,11 +390,11 @@ public class ScreenshotTests
                 null, new Rect(0, 0, width, height));
         }
 
-        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap((int)Math.Round(width * scale), (int)Math.Round(height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         bitmap.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var file = File.Create(Path.Combine(OutputDirectory, name + ".png"));
+        using var file = File.Create(path);
         encoder.Save(file);
     }
 

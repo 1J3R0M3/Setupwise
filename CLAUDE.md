@@ -46,6 +46,7 @@ dotnet run --project src/Setupwise.App               # Windows only
 | `src/Setupwise.App` | WPF app; UI strings in `Localization/Strings/{en,de}.json`. |
 | `tests/Setupwise.Core.Tests` | xUnit v3. Also checks the real catalog, all translations and XAML conventions. |
 | `tests/Setupwise.App.UiTests` | Real main window with `FakePackageManager`; screenshots in `artifacts/screenshots`. |
+| `docs/screenshots`, `docs/store-screenshots` | README and Store images, rendered by `scripts/Update-Screenshots.ps1`. |
 | `catalog/catalog.json` | Curated apps, categories, profiles, vendor homepages for icons (embedded into the app). |
 | `catalog/tweaks.json` | Windows tweaks (R-19), registry values with undo (WinUtil); embedded only in Standard build. |
 | `docs/requirements.md` | Requirements and roadmap (requirements, not issues); keep the status column up to date. |

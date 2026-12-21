@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text.Json;
 using System.Xml.Linq;
 using Setupwise.Core.Distribution;
@@ -43,6 +44,22 @@ public class StorePackageTests
         Assert.True(standard.TweaksPage);
         Assert.True(standard.TweaksApply);
         Assert.True(standard.Autostart);
+    }
+
+    /// <summary>The limits of Partner Center; the draft job uploads these files (scripts/Set-StoreScreenshots.ps1).</summary>
+    [Fact]
+    public void Store_screenshots_exist_in_both_languages_and_have_a_valid_size()
+    {
+        var directory = Path.Combine(RepositoryRoot(), "docs", "store-screenshots");
+        string[] Names(string language) => [.. Directory.GetFiles(Path.Combine(directory, language), "*.png").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)];
+
+        Assert.InRange(Names("de").Length, 1, 10);
+        Assert.Equal(Names("de"), Names("en"));
+        foreach (var file in Directory.GetFiles(directory, "*.png", SearchOption.AllDirectories))
+        {
+            var header = File.ReadAllBytes(file).AsSpan(16, 8);
+            Assert.Equal((2160, 1350), (BinaryPrimitives.ReadInt32BigEndian(header), BinaryPrimitives.ReadInt32BigEndian(header[4..])));
+        }
     }
 
     [Fact]

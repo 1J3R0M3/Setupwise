@@ -384,7 +384,7 @@ These steps need the maintainer's account and cannot be done by Claude.
 | Action | What it does | Started by |
 |---|---|---|
 | `check` | Signs in, shows the state of the latest submission and whether `draft` and `submit` are possible. Changes nothing. | by hand |
-| `draft` | Uploads the MSIX of a release (artifact of its `release.yml` run, kept for 90 days) as a draft and sets *What's new in this version* from `store-listing.md`. | every release except betas, or by hand with the tag |
+| `draft` | Uploads the MSIX of a release (artifact of its `release.yml` run, kept for 90 days) as a draft, sets *What's new in this version* from `store-listing.md` and replaces the screenshots with those in `docs/store-screenshots`. | every release except betas, or by hand with the tag |
 | `submit` | Sends the current draft to certification. | always by hand |
 
 - **While Microsoft is still working on a submission**, `draft` stops without changing anything, because the CLI would
@@ -394,9 +394,15 @@ These steps need the maintainer's account and cannot be done by Claude.
   published submission and contains only the new package.
 - **Do not edit the draft in Partner Center.** Microsoft: a submission created through the API can no longer be changed
   or committed through the API after that, and may end in an error state (then delete it and run `draft` again).
-- Only the release notes are taken from `store-listing.md`. Other changes to the listing (description, screenshots)
-  need a submission of their own in Partner Center.
-- The draft job stops before it touches the Store if the release notes belong to another version. Correct them on
+- Only the release notes and the screenshots are taken from the repository. Other changes to the listing (description,
+  logos) need a submission of their own in Partner Center.
+- **Screenshots:** `msstore` cannot upload local images. `scripts/Set-StoreScreenshots.ps1` marks the old ones as
+  `PendingDelete`, adds the new ones as `PendingUpload` and packs them into a ZIP with the MSIX, which the workflow
+  uploads to the `FileUploadUrl` of the draft (it replaces the ZIP that `msstore publish` uploaded there). Microsoft
+  does not document that a second upload replaces the first; **not yet tested with a real draft**. Look at the
+  screenshots of the first such draft in Partner Center (do not edit it) before `submit`.
+- The draft job stops before it touches the Store if the release notes belong to another version or a screenshot does
+  not meet the limits of the Store. Correct them on
   `main` and run `draft` by hand with the tag.
 - **Secrets:** `AZURE_AD_TENANT_ID`, `AZURE_AD_APPLICATION_CLIENT_ID`, `AZURE_AD_APPLICATION_SECRET`, `SELLER_ID`. They
   belong to an app in a Microsoft Entra tenant that is linked in Partner Center (Account settings → Tenants) and has the
@@ -449,7 +455,8 @@ New log files landed in the existing real `%LOCALAPPDATA%\Setupwise\Logs`.
 - [Add-AppxPackage](https://learn.microsoft.com/powershell/module/appx/add-appxpackage) – `-Register`
 - Store updates (2026-12-20): [GitHub Actions for the Store](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/github-actions),
   [submission API](https://learn.microsoft.com/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services) – prerequisites, no edits in Partner Center; options checked in the source of
-  [msstore-cli 0.4.5](https://github.com/microsoft/msstore-cli/tree/v0.4.5) (`--noCommit`, `--replacePackages`, `--payload`), [status values](https://learn.microsoft.com/windows/uwp/monetize/get-status-for-an-app-submission)
+  [msstore-cli 0.4.5](https://github.com/microsoft/msstore-cli/tree/v0.4.5) (`--noCommit`, `--replacePackages`, `--payload`, no local images),
+  [image resource and ZIP upload](https://learn.microsoft.com/windows/uwp/monetize/manage-app-submissions), [status values](https://learn.microsoft.com/windows/uwp/monetize/get-status-for-an-app-submission)
 - R-25 research (2026-12-19):
   - [MSI/EXE app package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/app-package-requirements), [Upload MSI/EXE packages](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msi/upload-app-packages) – signing, versioned URL, silent install
   - [Flexible virtualization](https://learn.microsoft.com/windows/msix/desktop/flexible-virtualization), [desktop6:RegistryWriteVirtualization](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-desktop6-registrywritevirtualization), [virtualization:ExcludedKeys](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-virtualization-excludedkeys)

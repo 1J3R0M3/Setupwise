@@ -3,6 +3,7 @@ name: Microsoft Store
 # Microsoft Store submission (R-13, see docs/store.md "Updates through GitHub Actions").
 #   check   only reads: signs in and shows the state of the latest submission and what is possible now
 #   draft   uploads the MSIX of a release as a draft, with the release notes from docs/store-listing.md
+#           and the screenshots from docs/store-screenshots
 #   submit  sends the current draft to certification
 # release.yml runs "draft" for every release. "submit" is always started by hand.
 # "draft" stops without changing anything while Microsoft is still working on an earlier submission.
@@ -72,11 +73,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The MSIX of $env:TAG could not be downloaded (artifacts are kept for 90 days)" }
 
       # Fails before anything in the Store changes if the release notes are still those of another version
-      - name: Check the release notes
+      - name: Check the release notes and screenshots
         if: inputs.action == 'draft'
         env:
           TAG: ${{ inputs.tag }}
-        run: ./scripts/Set-StoreReleaseNotes.ps1 -Version $env:TAG.TrimStart('v')
+        run: |
+          ./scripts/Set-StoreReleaseNotes.ps1 -Version $env:TAG.TrimStart('v')
+          ./scripts/Set-StoreScreenshots.ps1 -Version $env:TAG.TrimStart('v')
 
       - uses: microsoft/microsoft-store-apppublisher@v1.4
         with:
@@ -108,7 +111,7 @@ jobs:
           if ($msix.Count -ne 1) { throw "Expected one MSIX, found $($msix.Count)" }
           msstore publish $msix[0].FullName --appId $env:PRODUCT_ID --noCommit --replacePackages --uploadTimeout 600
 
-      - name: Set the release notes
+      - name: Set the release notes and screenshots
         if: inputs.action == 'draft'
         env:
           TAG: ${{ inputs.tag }}
@@ -119,8 +122,20 @@ jobs:
           msstore submission get $env:PRODUCT_ID | Set-Content $file -Encoding utf8
           if ($LASTEXITCODE -ne 0) { throw 'The draft could not be read' }
           ./scripts/Set-StoreReleaseNotes.ps1 -Version $env:TAG.TrimStart('v') -SubmissionFile $file
+
+          # msstore cannot upload images. The ZIP goes to the upload address of the draft and takes the place of the
+          # one from the step above. It comes before the metadata, which then refers to files that are already there.
+          $zip = Join-Path $env:RUNNER_TEMP 'upload.zip'
+          $msix = (Get-ChildItem artifacts/store -Filter *.msix).FullName
+          ./scripts/Set-StoreScreenshots.ps1 -Version $env:TAG.TrimStart('v') -SubmissionFile $file -PackageFile $msix -ZipFile $zip
+          $uploadUrl = (Get-Content $file -Raw -Encoding utf8 | ConvertFrom-Json).FileUploadUrl
+          if (-not $uploadUrl) { throw 'The draft has no upload address' }
+          Write-Host "::add-mask::$uploadUrl"   # whoever knows it can upload files
+          Invoke-WebRequest $uploadUrl.Replace('+', '%2B') -Method Put -InFile $zip -ContentType 'application/zip' `
+            -Headers @{ 'x-ms-blob-type' = 'BlockBlob' } | Out-Null
+
           msstore submission updateMetadata $env:PRODUCT_ID --payload $file | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw 'The release notes could not be saved' }
+          if ($LASTEXITCODE -ne 0) { throw 'The release notes and screenshots could not be saved' }
           "Draft for $env:TAG is in Partner Center. To submit it, run this workflow with the action ""submit""." >> $env:GITHUB_STEP_SUMMARY
 
       - name: Submit the draft
