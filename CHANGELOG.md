@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-## [1.2.2] - 2026-12-21
+## [1.2.2] - 2026-12-22
 
 The right-click menu runs options such as the installer wizard, no hash check or force right away, and the start
 page uses the whole window.
