@@ -35,7 +35,7 @@ Size: **S** = hours, **M** = a day or two, **L** = several days, needs design an
 | R-24 | [Notifications and running in the background](#r-24-notifications-and-running-in-the-background) | M | done (1.2.0); some Windows tests open |
 | R-25 | [Windows tweaks in the Store build ("Tweaks light")](#r-25-windows-tweaks-in-the-store-build-tweaks-light) | M | done (1.2.0); test on Windows 10 open |
 | R-26 | [Mark apps that cost money](#r-26-mark-apps-that-cost-money) | S | done (1.2.0) |
-| R-27 | [One-off options in the context menu again](#r-27-one-off-options-in-the-context-menu-again) | S | done (unreleased) |
+| R-27 | [One-off options in the context menu again](#r-27-one-off-options-in-the-context-menu-again) | S | done (1.2.2) |
 
 ---
 

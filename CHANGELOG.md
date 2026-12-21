@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-21
+
+The right-click menu runs options such as the installer wizard, no hash check or force right away, and the start
+page uses the whole window.
+
 ### Added
 - *Install with options* / *Update with options* in the right-click menu: with the installer wizard, only for you, for
   all users, without hash check, force, or without dependencies. Each runs right away for this one run.
