@@ -10,7 +10,8 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance vm:HomeViewModel}">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="32,24,32,24" MaxWidth="1100" HorizontalAlignment="Left">
+    <!-- No width cap: like the app lists, the page fills a wide or maximized window. -->
+    <StackPanel Margin="32,24,32,24">
       <!-- Welcome -->
       <Border CornerRadius="12" Padding="28,24" Background="{DynamicResource AccentFillColorDefaultBrush}">
         <DockPanel>
@@ -81,15 +82,15 @@
 
       <TextBlock Text="{loc:Tr Home_Profiles}" Style="{StaticResource SectionHeader}" />
       <TextBlock Text="{loc:Tr Home_ProfilesText}" Margin="0,-4,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-      <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
+      <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False" Margin="-6,0,-6,0">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <WrapPanel />
+            <controls:AdaptiveUniformGrid MinColumnWidth="290" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
-            <Border Width="300" Margin="0,0,12,12" Style="{StaticResource Card}">
+            <Border Margin="6,0,6,12" Style="{StaticResource Card}">
               <DockPanel>
                 <DockPanel DockPanel.Dock="Top">
                   <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource AccentFillColorDefaultBrush}">
@@ -147,7 +148,7 @@
       </ItemsControl>
 
       <TextBlock Text="{loc:Tr Home_Transfer}" Style="{StaticResource SectionHeader}" Margin="0,16,0,10" />
-      <Border Style="{StaticResource Card}" MaxWidth="924" HorizontalAlignment="Left">
+      <Border Style="{StaticResource Card}">
         <DockPanel>
           <ui:SymbolIcon DockPanel.Dock="Left" Symbol="ArrowSync24" FontSize="28" Margin="0,0,18,0"
                          Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />

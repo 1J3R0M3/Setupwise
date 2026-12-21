@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The start page uses the whole width of a wide or maximized window; the profile cards fill the row.
+
 ## [1.2.1] - 2026-12-20
 
 Setupwise is easier to use with a screen reader.
